@@ -212,7 +212,9 @@ def landing(D):
              text="DevKit N8R8 и три измерительных модуля вставляются в гнёзда — вместо трёх жгутов. RobotDyn и SSR — "
                   f"на управляющих жгутах. {stats('shield')} SMD-установок. Прошивка <code>controller</code>, ID=3.",
              links=[("shield-wiring.html", "Подключение и 3D", True), ("shield.html", "Рендеры и распиновка", False),
-                    (BLOB + "docs/shield.md", "Сборка", False), (TREE + "hardware/shield", "KiCad", False)]),
+                    (BLOB + "docs/shield.md", "Сборка", False),
+                    (BLOB + "docs/shield-bench-2026-12-01.md", "Живой стенд 01.12.2026", False),
+                    (TREE + "hardware/shield", "KiCad", False)]),
         dict(cls=" now", name=f"Compact {D['rev']}", ver="76×61 мм · 2 слоя · WROOM на плате",
              text="ESP32-S3-WROOM-1-N16R8 и USB-C распаяны на плате, модули в гнёздах сверху, все кабельные JST снизу. "
                   f"Паяется вручную: 0805/1206, SOT-23, SOIC. {D['man']['smd_placements']} SMD-установок. "
@@ -236,8 +238,10 @@ def landing(D):
         '<td><code>controller-compact</code>, ID=4</td></tr>'
         f'<tr><td>SMD</td><td>{stats("carrier")} шт.</td><td>{stats("shield")} шт.</td>'
         f'<td>{D["man"]["smd_placements"]} шт., в том числе WROOM и USB-C с шагом 0,5 мм</td></tr>'
-        '<tr><td>Статус</td><td colspan="3">Файлы проверены (ERC/DRC, воспроизводимая сборка). Ни одна плата не собиралась '
-        'и не испытывалась в машине.</td></tr></table></div></section>')
+        '<tr><td>Статус в железе</td><td>Аппаратно не проверен.</td>'
+        '<td>Один Shield собран. На стенде с GaggiMate v1.10.0 проверены USB, ID=3, BLE, температура, '
+        'ADS1115 и нулевое давление; кнопки проверены сборщиком. Силовая часть и машина требуют испытаний.</td>'
+        '<td>Аппаратно не проверен.</td></tr></table></div></section>')
     common = (
         '<section class="sheet"><h2>Общее для всех плат</h2><ul>'
         f'<li>Прошивка: <a href="{GH}/releases/tag/v0.1.0">релиз v0.1.0</a> для carrier/shield; для Compact пакет '
@@ -252,7 +256,7 @@ def landing(D):
             f'<div class="grid3">{cards_html}</div>{table}')
     return page(D, title="GemilaiMate — варианты плат", desc="Три варианта платы GemilaiMate для Gemilai 3007Z: carrier, "
                 "shield и Compact — подключение, 3D, закупка и монтаж.",
-                h1="GemilaiMate · платы", current="index.html", stamp="Прототипы · в железе не собраны",
+                h1="GemilaiMate · платы", current="index.html", stamp="Shield · низковольтный стенд пройден 01.12.2026",
                 lead="Управление проливом Gemilai 3007Z на прошивке, основанной на GaggiMate. Три независимых варианта "
                      "низковольтной платы; GPIO и логика прошивки общие, отличаются компоновка, контроллер и сборка.",
                 meta="GemilaiMate v0.1.0 · carrier v0.1 · shield v0.2.4 · Compact " + D["rev"] + " · Rico-X",

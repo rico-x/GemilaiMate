@@ -1,6 +1,8 @@
 # USB-прошивка GemilaiMate v0.1.0
 
-**Реальная прошивка ещё не выполнялась.** Controller: ESP32-S3 N8R8, 8 MB Flash. Display: LilyGo T-RGB 2.1, 16 MB Flash. Нужны обе сборки GemilaiMate: они используют собственные BLE-идентификаторы. Смешанные пары с другими прошивками не проверены.
+**Собственная прошивка GemilaiMate v0.1.0 ещё не записывалась на реальный стенд.** 01.12.2026 на Shield v0.2.4 и LilyGo T-RGB 2.1 успешно записаны официальные controller/display GaggiMate v1.10.0, проверены хеши записи и BLE-связь. См. [протокол с результатами и границами проверки](shield-bench-2026-12-01.md).
+
+Дальнейшие команды относятся к пакету GemilaiMate v0.1.0. Controller: ESP32-S3 N8R8, 8 MB Flash. Display: LilyGo T-RGB 2.1, 16 MB Flash. Нужны обе сборки GemilaiMate: они используют собственные BLE-идентификаторы. Смешанные пары с другими прошивками не проверены.
 
 Скачать и распаковать текущий `GemilaiMate-v0.1.0-firmware.zip` из Releases. Внутри находятся `flash.py`, `manifest.json`, controller/display и инструкция. Альтернатива - собрать пакет из исходников по docs/development.md.
 
