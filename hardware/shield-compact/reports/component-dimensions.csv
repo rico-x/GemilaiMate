@@ -103,7 +103,7 @@ R39,R_EXTSDA,470R 1%,RC0805FR-07470RL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.4
 R40,R_EXTSCL,470R 1%,RC0805FR-07470RL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
 R41,R_TC3V3,0R,RC0805JR-070RL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
 R42,R_TC5V,0R,RC0805JR-070RL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,1
-R43,R_OE,10k 1%,RC0805FR-0710KL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
+R43,R_OE,1k 1%,RC0805FR-071KL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
 C17,C_OE,1uF 16V X7R,GRM21BR71C105KA01L,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,2.0 x 1.25 x 1.35,Murata GRM21 max body; capacitor class,manufacturer,front,0
 ADS1115 Blue,external module,,,,28 x 17 x varies,typical clone outline; not tied to maker/MPN,unmeasured,plug-in,1x10 2.54 mm row; actual pin geometry and board thickness required
 MAX31855 breakout,external module,,,,20.32 x 22.86 x varies,Adafruit reference outline; selected clone unverified,unmeasured,plug-in,"measure terminal, board edge, hole pattern, thickness and header location"

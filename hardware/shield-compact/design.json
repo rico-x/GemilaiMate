@@ -8471,7 +8471,7 @@
     },
     {
       "ref": "R_OE",
-      "value": "10k 1%",
+      "value": "1k 1%",
       "footprint": "GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder",
       "x": 39.5,
       "y": 27.958333,
@@ -8483,7 +8483,7 @@
       },
       "names": {},
       "pin_types": {},
-      "mpn": "RC0805FR-0710KL",
+      "mpn": "RC0805FR-071KL",
       "datasheet": "",
       "section": "Passives",
       "dnp": false,

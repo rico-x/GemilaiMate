@@ -2,9 +2,9 @@
 
 **Gemilai 3007Z · carrier v0.1 / shield v0.2.4 / Compact 0.3.1 · firmware v0.1.0 · Rico-X**
 
-> **01.12.2026 один экземпляр Shield v0.2.4 собран и проверен на низковольтном стенде с оригинальным GaggiMate v1.10.0. Подтверждены USB-запись контроллера и дисплея, ID=3, BLE, чтение температуры, работа ADS1115 через CJMCU-0102 и нулевое давление; кнопки проверены сборщиком. Силовые выходы, работа в кофемашине и переключение между оригинальной прошивкой и форком ещё требуют испытаний. Carrier и Compact сохраняют статус аппаратно не проверенных вариантов.**
+> **Shield v0.2.4 и Compact 0.3.1 проверены на низковольтном стенде с официальным GaggiMate v1.10.0.** На Compact подтверждены загрузка по USB, ID=4, BLE, температура и работа ADS1115 с установленным **R43 1 кОм**. После USB RESET канал давления выдал **500 отсчётов/с без ошибок и пропусков**. Холодные пуски и отклик датчика под давлением остаются отдельными проверками.
 
-[Протокол живой проверки Shield и выдержки из логов](docs/shield-bench-2026-12-01.md).
+[Протокол Shield от 01.12.2026](docs/shield-bench-2026-12-01.md) · [Протокол Compact от 04.12.2026](docs/compact-bench-2026-12-04.md).
 
 Самостоятельный проект адаптации управления проливом Gemilai 3007Z: ESP32-S3, LilyGo T-RGB 2.1, давление через ADS1115, термопара MAX31855, управление помпой через RobotDyn и клапаном через внешний SSR. Предполагается сохранение штатного управления нагревом и паром; применимость к конкретной машине ещё требует проверки. Сеть 230 В ни на одну из плат не заходит.
 
@@ -55,13 +55,14 @@
 
 ## Compact 0.3.1
 
-Самая маленькая плата: 76×61 мм, два слоя. ESP32-S3-WROOM-1-N16R8 и собственный USB-C (только для прошивки) распаяны на плате; ADS1115, MAX31855 и CJMCU-0102 вставляются в гнёзда сверху, все кабельные JST PH/XH — снизу. Посадочные места рассчитаны на ручную пайку: 0805/1206, SOT-23, SOIC. Определение платы соответствует GaggiMate Pro PCB Rev 1.1 (ID=4). ERC/DRC и воспроизводимая пересборка пройдены; переключение официальной и собственной прошивки не испытывалось.
+Самая маленькая плата: 76×61 мм, два слоя. ESP32-S3-WROOM-1-N16R8 и собственный USB-C для прошивки и диагностики распаяны на плате; ADS1115, MAX31855 и CJMCU-0102 вставляются в гнёзда сверху, все кабельные JST PH/XH — снизу. Посадочные места рассчитаны на ручную пайку: 0805/1206, SOT-23, SOIC. Определение платы соответствует GaggiMate Pro PCB Rev 1.1 (ID=4). ERC/DRC и воспроизводимая пересборка пройдены; переключение официальной и собственной прошивки не испытывалось.
 
 - [Обзор: рендеры, сборочные виды, распиновка разъёмов](https://rico-x.github.io/GemilaiMate/compact.html) ([файл](docs/compact.html)).
 - [Подключение: схема, 3D и жгуты](https://rico-x.github.io/GemilaiMate/compact-wiring.html) ([файл](docs/compact-wiring.html)).
 - [Gemilai 3007Z: гидравлика с двумя трёхходовыми клапанами и подключение Compact](https://gemilaimate-3007z-wiring.wiseparrot.chatgpt.site/) (закрытая страница Sites, [копия HTML в репозитории](docs/gemilai-3007z-hydraulics.html)).
 - [Закупка с расчётом количества](https://rico-x.github.io/GemilaiMate/compact-purchase.html) ([файл](docs/compact-purchase.html)) и [что докупить к прежнему комплекту](docs/compact-purchase-delta.md).
 - [Пошаговый монтаж с картами позиций](https://rico-x.github.io/GemilaiMate/compact-assembly.html) ([текстовая версия](docs/compact-assembly.md)).
+- [Угловые THT-вилки для штатных жгутов JST PH/XH](docs/compact-right-angle-connectors.md).
 - [Описание, допуски, питание, GPIO и приёмка](docs/compact-shield.md), [требования](docs/plans/compact-shield.md), [размеры компонентов](docs/component-dimensions.md).
 - KiCad: [`hardware/shield-compact/gemilaimate-compact.kicad_pro`](hardware/shield-compact/gemilaimate-compact.kicad_pro). Производство: [Gerber ZIP, BOM, CPL, жгуты](hardware/shield-compact/manufacturing/). Печать 1:1: [сверху](hardware/shield-compact/previews/assembly-1to1.pdf), [снизу](hardware/shield-compact/previews/assembly-bottom-1to1.pdf).
 

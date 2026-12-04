@@ -182,7 +182,7 @@ def meta(D):
             f'{m["thickness_mm"]} мм · {m["copper_oz"]} oz · {m["smd_placements"]} SMD · KiCad {m["kicad_version"]}')
 
 
-STAMP = "Прототип · в железе не собран · модули не замерены"
+STAMP = "Прототип · проверен на низковольтном стенде с R43 1 кОм"
 
 
 # ---------------------------------------------------------------- landing
@@ -220,7 +220,8 @@ def landing(D):
                   f"Паяется вручную: 0805/1206, SOT-23, SOIC. {D['man']['smd_placements']} SMD-установок. "
                   "Прошивка <code>controller-compact</code>, ID=4.",
              links=[("compact.html", "Обзор и распиновка", True), ("compact-wiring.html", "Подключение и 3D", False),
-                    ("compact-purchase.html", "Закупка", False), ("compact-assembly.html", "Пошаговый монтаж", False)]),
+                    ("compact-purchase.html", "Закупка", False), ("compact-assembly.html", "Пошаговый монтаж", False),
+                    (BLOB + "docs/compact-bench-2026-12-04.md", "Стенд Compact и правка R43", False)]),
     ]
     cards_html = "".join(
         f'<section class="sheet card{c["cls"]}"><div class="ver">{c["ver"]}</div><h2>{c["name"]}</h2><p>{c["text"]}</p>'
@@ -233,7 +234,7 @@ def landing(D):
         '<tr><td>Контроллер</td><td>DevKit N8R8 в гнёздах</td><td>DevKit N8R8 в гнёздах</td><td>WROOM-1-N16R8 на плате</td></tr>'
         '<tr><td>ADS1115 / MAX31855 / TXS0102</td><td>на жгутах</td><td>в гнёздах</td><td>в гнёздах</td></tr>'
         '<tr><td>Жгуты базовой машины</td><td>9 жгутов, 37 проводов</td><td>6 жгутов, 18 проводов</td><td>6 жгутов, 18 проводов</td></tr>'
-        '<tr><td>USB</td><td>на DevKit</td><td>на DevKit</td><td>USB-C на плате, только прошивка</td></tr>'
+        '<tr><td>USB</td><td>на DevKit</td><td>на DevKit</td><td>USB-C на плате, прошивка и диагностика</td></tr>'
         '<tr><td>Цель прошивки</td><td><code>controller</code>, ID=3</td><td><code>controller</code>, ID=3</td>'
         '<td><code>controller-compact</code>, ID=4</td></tr>'
         f'<tr><td>SMD</td><td>{stats("carrier")} шт.</td><td>{stats("shield")} шт.</td>'
@@ -241,7 +242,8 @@ def landing(D):
         '<tr><td>Статус в железе</td><td>Аппаратно не проверен.</td>'
         '<td>Один Shield собран. На стенде с GaggiMate v1.10.0 проверены USB, ID=3, BLE, температура, '
         'ADS1115 и нулевое давление; кнопки проверены сборщиком. Силовая часть и машина требуют испытаний.</td>'
-        '<td>Аппаратно не проверен.</td></tr></table></div></section>')
+        '<td>Один экземпляр проверен с GaggiMate v1.10.0. USB, ID=4, BLE, MAX31855 и ADS1115 с R43 1 кОм. '
+        'Холодные пуски и работа в машине остаются отдельными проверками.</td></tr></table></div></section>')
     common = (
         '<section class="sheet"><h2>Общее для всех плат</h2><ul>'
         f'<li>Прошивка: <a href="{GH}/releases/tag/v0.1.0">релиз v0.1.0</a> для carrier/shield; для Compact пакет '
@@ -270,7 +272,7 @@ def overview(D):
     specs = [("Текстолит", f'{m["board_size_mm"][0]}×{m["board_size_mm"][1]} мм'),
              ("Слои", f'{m["copper_layers"]} · FR-4 {m["thickness_mm"]} мм · {m["copper_oz"]} oz'),
              ("Контроллер", "ESP32-S3-WROOM-1-N16R8"), ("Память", "16 MB Flash · 8 MB PSRAM"),
-             ("USB", "HRO TYPE-C-31-M-12 · прошивка"), ("Модули в гнёздах", "ADS1115 · MAX31855 · CJMCU-0102"),
+             ("USB", "HRO TYPE-C-31-M-12 · прошивка и диагностика"), ("Модули в гнёздах", "ADS1115 · MAX31855 · CJMCU-0102"),
              ("Кабели", "JST PH/XH снизу · 6 базовых"), ("SMD", f'{m["smd_placements"]} установок, 0805+'),
              ("Дорожка / зазор", f'{fnum(m["minimum_track_mm"])} / {fnum(m["minimum_copper_clearance_mm"])} мм'),
              ("Переход", f'{fnum(m["via_diameter_drill_mm"][0])} / {fnum(m["via_diameter_drill_mm"][1])} мм'),
@@ -283,7 +285,9 @@ def overview(D):
              f'<li><a href="{RAW}hardware/shield-compact/previews/assembly-1to1.pdf">Сборочный 1:1 сверху</a></li>'
              f'<li><a href="{RAW}hardware/shield-compact/previews/assembly-bottom-1to1.pdf">1:1 снизу</a></li>'
              f'<li><a href="{TREE}hardware/shield-compact">KiCad-проект</a></li>'
-             f'<li><a href="{BLOB}docs/compact-shield.md">Описание и ограничения</a></li></ul>')
+             f'<li><a href="{BLOB}docs/compact-shield.md">Описание и ограничения</a></li>'
+             f'<li><a href="{BLOB}docs/compact-bench-2026-12-04.md">Стенд и ремонт OE</a></li>'
+             f'<li><a href="{BLOB}docs/compact-right-angle-connectors.md">Угловые JST</a></li></ul>')
     renders = (
         '<section class="sheet"><h2>Рендеры</h2><div class="grid2">'
         f'<figure>{img("assembled-front.png", "Compact в сборе, вид спереди")}<figcaption>Сборка: WROOM, SMD и три модуля в '
@@ -314,9 +318,10 @@ def overview(D):
             'контактов кабеля совпадает с таблицей; цвет провода значения не имеет. Пустые позиции не подключать.</p>'
             f'<div class="grid3">{"".join(tables)}</div></section>')
     body = (f'<section class="sheet"><h2>Коротко</h2>{spec_html}{links}</section>'
-            '<p class="warn"><b>Не проверено в железе.</b> ERC/DRC, воспроизводимая сборка и сверка CAM пройдены; плата не '
-            'изготавливалась, USB-прошивка и работа в машине не проверялись. До заказа приложить реальные модули и '
-            'разъёмы к печати 1:1.</p>' + renders + marks + pins)
+            '<p class="warn"><b>Проверен один экземпляр на низковольтном стенде.</b> USB, ID=4, BLE, MAX31855 и ADC '
+            'проверены с GaggiMate v1.10.0 и установленным R43 1 кОм. После USB RESET канал давления выдал '
+            '500 отсчётов/с без ошибок и пропусков. Холодные пуски и работа в машине требуют отдельной проверки.</p>'
+            + renders + marks + pins)
     return page(D, title=f"GemilaiMate Compact {D['rev']}", desc="Compact Shield GemilaiMate: рендеры, сборочные виды, "
                 "распиновка разъёмов и ссылки на производственные файлы.",
                 h1=f"Compact Shield {D['rev']}", current="compact.html", stamp=STAMP, meta=meta(D),
@@ -500,7 +505,11 @@ def purchase(D):
   calc();
 })();
 </script>"""
-    body = controls + pcb + smd + tht + harn + ext + cautions
+    alternatives = ('<section class="sheet"><h2>Угловые вилки на плату</h2>'
+                    '<p>Штатный BOM указывает вертикальные вилки. Для выхода проводов вдоль платы есть угловые THT '
+                    'с теми же кабельными корпусами. '
+                    f'<a href="{BLOB}docs/compact-right-angle-connectors.md">Артикулы и примерка на Compact</a>.</p></section>')
+    body = controls + pcb + smd + tht + alternatives + harn + ext + cautions
     return page(D, title=f"Закупка Compact {D['rev']} — GemilaiMate", desc="Деталировка закупки для Compact Shield GemilaiMate: "
                 "PCB, SMD, разъёмы, жгуты и модули с расчётом количества.",
                 h1=f"Закупка Compact {D['rev']}", current="compact-purchase.html", stamp=STAMP, meta=meta(D),
@@ -575,6 +584,8 @@ def steps(D):
              text=["Паять по одному номиналу за раз, сверяясь с таблицей и печатью 1:1; ориентация не важна.",
                    "R27, R28, R41 — перемычки 0 Ом. R27/R28 не ставить, если подключается внешняя Alba со своим PCA9634. "
                    "R42 не устанавливать (вариант питания MAX31855 от 5 В).",
+                   "R43 — 1 кОм. Он подтягивает OE на J19 к 3,3 В. "
+                   f"<a href=\"{BLOB}docs/compact-bench-2026-12-04.md\">Причина правки и стенд</a>.",
                    "Часть деталей уходит под модули — пропуск обнаружится только после снятия гнёзд."],
              checks=["Все позиции из таблицы запаяны; лишних деталей на DNP-местах (R42) нет.",
                      "Номиналы выборочно проверены мультиметром (10 кОм, 100 кОм, 180 Ом)."]),
@@ -600,6 +611,8 @@ def steps(D):
                    "контакт 1 — квадратная площадка.",
                    "J4 — единственный XH, J8 — единственный PH на 6 позиций. J10 (нагрев) не ставится. Для базовой машины "
                    "достаточно J4–J9; J11–J15 можно поставить позже.",
+                   f"Для бокового выхода доступны <a href=\"{BLOB}docs/compact-right-angle-connectors.md\">угловые THT "
+                   "PH/XH</a>. Перед пайкой проверить контакт 1 и механический запас с надетым штекером.",
                    "Припаять один контакт, проверить, что разъём прижат к плате, затем остальные."],
              checks=["Каждый разъём прижат к плате и стоит своей позицией по шелкографии.",
                      "J4 контакт 2 звонится на TP6 (GND); J4 контакт 1 на GND не звонится."]),
@@ -620,6 +633,7 @@ def steps(D):
                    "Перевёрнутый CJMCU подаёт 5 В на сторону 3,3 В. Перевёрнутый MAX31855 питается не тем выводом. "
                    "Ориентацию сверять с подписями у гнезда."],
              checks=["CJMCU: ряд A на стороне квадратной площадки, ток и 3,3 В в норме.",
+                     "С R43 1 кОм и модулем с подтяжкой 10 кОм OE J19.2 около 3,0 В относительно J19.1.",
                      "ADS1115: VDD на площадке 1, ток в норме.", "MAX31855: VIN на площадке 1, клемма к краю платы."]),
         dict(id="install", title="Крепление, жгуты и стенд", refs=[], side="back", probes=list(BASE_PORTS),
              text=["Четыре нейлоновых M2 с изолирующими стойками, головка винта ≤ 4 мм. Высота стоек — по разъёмам снизу с "
@@ -647,7 +661,9 @@ def assembly(D):
     out, toc, md = [], [], []
     st = steps(D)
     md.append(f"# Пошаговый монтаж Compact Shield {D['rev']}\n")
-    md.append("**Плата в железе ещё не собиралась.** Порядок рассчитан на ручную пайку: сначала все SMD сверху, затем "
+    md.append("**Один экземпляр проверен на низковольтном стенде с установленным R43 1 кОм.** "
+              "Результаты и правка R43 приведены в [протоколе Compact](compact-bench-2026-12-04.md). "
+              "Порядок рассчитан на ручную пайку: сначала все SMD сверху, затем "
               "гнёзда модулей и кабельные разъёмы, модули — последними. Интерактивная версия с картами позиций и "
               f"отметками: [{PAGES}compact-assembly.html]({PAGES}compact-assembly.html).\n")
     md.append("Печать 1:1: [сверху](../hardware/shield-compact/previews/assembly-1to1.pdf), "
@@ -705,6 +721,7 @@ def assembly(D):
              'подогрева или фена, WROOM лучше отдать на монтаж.</p>'
              '<p>Каждый шаг заканчивается проверкой: не переходить дальше, пока она не пройдена. Отметки сохраняются только '
              f'в этом браузере. <a href="{BLOB}docs/compact-assembly.md">Текстовая версия</a> лежит в репозитории.</p>'
+             f'<p><a href="{BLOB}docs/compact-bench-2026-12-04.md">Результаты живого стенда и исправление OE</a>.</p>'
              '<ul class="links"><li><a class="primary" href="' + RAW + 'hardware/shield-compact/previews/assembly-1to1.pdf">'
              'Печать 1:1 сверху</a></li><li><a href="' + RAW + 'hardware/shield-compact/previews/assembly-bottom-1to1.pdf">'
              '1:1 снизу</a></li><li><a href="compact-purchase.html">Что купить</a></li></ul></section></div>')

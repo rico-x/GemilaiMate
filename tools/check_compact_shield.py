@@ -61,7 +61,8 @@ def main():
  pad=lambda n:next((q['x'],q['y']) for q in parts['J_LEVEL']['physical_pads'] if q['number']==n)
  dx,dy=pad('5')[0]-pad('1')[0],pad('5')[1]-pad('1')[1];nx,ny=pad('6')[0]-pad('1')[0],pad('6')[1]-pad('1')[1]
  assert dx*ny-dy*nx<0 and abs(dx*nx+dy*ny)<1e-3,('CJMCU socket mirrored or rows shifted',dx,dy,nx,ny)
- assert parts['R_OE']['value']=='10k 1%' and parts['C_OE']['value']=='1uF 16V X7R'
+ assert parts['R_OE']['value']=='1k 1%' and parts['R_OE']['mpn']=='RC0805FR-071KL'
+ assert parts['C_OE']['value']=='1uF 16V X7R'
  # Seller top-view photos: ADS1115 Blue reads VDD..A3 with the board above the
  # row; MAX31855 reads VIN..CLK with the terminal block opposite the row. Seen
  # from the top, the module body lies left of the pin1 -> last-pin direction.
@@ -171,8 +172,13 @@ def main():
  assert abs(float(u1['Mid X_mm'])-(15+json.loads((H/'layout-config.json').read_text()).get('layout_offset_x_mm',0)))<.001 and abs(float(u1['Mid Y_mm'])-5.6)<.001
  assert not {'U1','J1'} & {p['Reference'] for p in csv.DictReader((H/'manufacturing/BOM-THT.csv').open())}
  manifest=json.loads((H/'manufacturing/manifest.json').read_text())
- assert manifest['revision']==d['revision']==json.loads((H/'revision.json').read_text())['revision']
+ revision=json.loads((H/'revision.json').read_text())
+ assert manifest['revision']==d['revision']==revision['revision']
  assert manifest['pcb_sha256']==hashlib.sha256((H/'gemilaimate-compact.kicad_pcb').read_bytes()).hexdigest()
  assert manifest['hardware_tested'] is False and manifest['manufacturing_release'] is False
+ assert manifest['bench_validation']==revision['bench_validation']
+ assert (R/manifest['bench_validation']['report']).is_file()
+ r43=next(row for row in csv.DictReader((H/'manufacturing/BOM.csv').open()) if row['Reference']=='R43')
+ assert r43['Description']==parts['R_OE']['value'] and r43['MPN_example']==parts['R_OE']['mpn']
  print('PASS compact: physical package pins, schematic parity, memory/ID, GPIO reservations, marking order, saved ERC/DRC and hashes')
 if __name__=='__main__':main()

@@ -4,7 +4,8 @@ from pathlib import Path
 import json,re,hashlib,csv,urllib.parse,subprocess,sys
 R=Path(__file__).resolve().parents[1];H=R/'hardware/carrier'
 assert (R/'VERSION').read_text().strip()=='0.1.0'
-assert 'Проект пока не воспроизводился в железе' in (R/'README.md').read_text()
+readme=(R/'README.md').read_text()
+assert all(link in readme for link in ['docs/shield-bench-2026-12-01.md', 'docs/compact-bench-2026-12-04.md'])
 assert not any((R/p).exists() for p in ['history','upstream','gaggimate-carrier-revA','gaggimate-firmware-gemilai-revB'])
 for path in [R/'README.md']+list((R/'docs').glob('*.md')):
  for url in re.findall(r'\]\(([^)]+)\)',path.read_text()):

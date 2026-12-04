@@ -1,9 +1,9 @@
 (export
 	(version "E")
 	(design
-		(source "/home/ubuntu/codex-builds/gemilaimate-review-031/hardware/shield-compact/gemilaimate-compact.kicad_sch")
-		(date "2026-11-04T09:37:18")
-		(tool "Eeschema 10.0.7-10.0.7~ubuntu26.04.1")
+		(source "/work/hardware/shield-compact/gemilaimate-compact.kicad_sch")
+		(date "2026-12-04T19:13:58")
+		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
 			(name "/")
@@ -2324,7 +2324,7 @@
 		)
 		(comp
 			(ref "R43")
-			(value "10k 1%")
+			(value "1k 1%")
 			(footprint "GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder")
 			(fields
 				(field
@@ -8158,7 +8158,7 @@
 				(field
 					(name "Reference") "R43")
 				(field
-					(name "Value") "10k 1%")
+					(name "Value") "1k 1%")
 				(field
 					(name "Footprint") "GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder")
 				(field

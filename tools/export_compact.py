@@ -6,7 +6,8 @@ R=Path(__file__).resolve().parents[1];H=R/'hardware/shield-compact';BASE='gemila
 LAYERS='F.Cu,B.Cu,F.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts'
 def main():
  ap=argparse.ArgumentParser();ap.add_argument('--verify-only',action='store_true');ap.add_argument('--no-previews',action='store_true');a=ap.parse_args()
- revision_date=json.loads((H/'revision.json').read_text())['date']
+ revision_info=json.loads((H/'revision.json').read_text())
+ revision,revision_date=revision_info['revision'],revision_info['date']
  cli=shutil.which('kicad-cli');assert cli,'KiCad CLI required on the build host'
  def run(*args):subprocess.run([cli,*map(str,args)],check=True,stdout=subprocess.DEVNULL)
  pcb=H/(BASE+'.kicad_pcb');sch=H/(BASE+'.kicad_sch');m=H/'manufacturing';reports=H/'reports';m.mkdir(exist_ok=True);reports.mkdir(exist_ok=True)
@@ -25,7 +26,6 @@ def main():
    old=m/'gerber';assert sorted(f.name for f in old.iterdir())==sorted(f.name for f in g.iterdir())
    for f in g.iterdir():assert normalize(f.read_text())==normalize((old/f.name).read_text()),f.name
    manifest=json.loads((m/'manifest.json').read_text());assert manifest['pcb_sha256']==hashlib.sha256(pcb.read_bytes()).hexdigest()
-   revision=json.loads((H/'revision.json').read_text())['revision']
    with zipfile.ZipFile(m/f'gemilaimate-compact-{revision}-PROTOTYPE.zip') as z:
     assert sorted(z.namelist())==sorted(f.name for f in old.iterdir())
     assert all(z.read(f.name)==f.read_bytes() for f in old.iterdir())
@@ -64,15 +64,15 @@ def main():
  xh=lambda c:'JST_XH' in c['source_footprint']
  table('HARNESSES.csv',['PCB_reference','Function','Housing','Contacts','Pin_1_to_N','Quantity_1_system'],[[c['designator'],c['value'],('XHP-' if xh(c) else 'PHR-')+str(len(c['nets'])),str(sum(1 for n in c['nets'].values() if n))+(' x SXH-001T-P0.6' if xh(c) else ' x SPH-002T-P0.5L'),'; '.join(c['names'][str(i)] for i in range(1,len(c['nets'])+1)),1] for c in headers])
  table('PINOUT.csv',['Reference','Alias','Pin','Function','Net','x_top_view_mm','y_top_view_mm'],[[c['designator'],c['ref'],p['number'],p['name'],p['net'] or 'NC',p['x'],p['y']] for c in parts for p in c['pins']])
- revision=json.loads((H/'revision.json').read_text())['revision']
  archive=m/f'gemilaimate-compact-{revision}-PROTOTYPE.zip'
  with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
   for f in sorted(dest.iterdir()):
    i=zipfile.ZipInfo(f.name,(*map(int,revision_date.split('-')),0,0,0));i.compress_type=zipfile.ZIP_DEFLATED;i.external_attr=0o644<<16;z.writestr(i,f.read_bytes())
  layout=json.loads((reports/'layout.json').read_text())
  manifest=dict(variant='compact-shield',revision=revision,status='PROTOTYPE / INDEPENDENT REVIEW REQUIRED',hardware_tested=False,manufacturing_release=False,board_size_mm=d['size_mm'],copper_layers=d['copper_layers'],pcb_sha256=hashlib.sha256(pcb.read_bytes()).hexdigest(),archive_sha256=hashlib.sha256(archive.read_bytes()).hexdigest(),kicad_version=subprocess.check_output([cli,'version'],text=True).strip(),smd_placements=len(smd),drc_violations=0,erc_violations=0,unconnected=0,schematic_parity=0,minimum_track_mm=layout['minimum_track_mm'],minimum_copper_clearance_mm=.21,minimum_usb_pad_gap_mm=.22,default_signal_clearance_mm=.25,power_usb_clearance_mm=.3,minimum_power_track_mm=.3,via_diameter_drill_mm=[.8,.4],hole_to_copper_mm=.5,usb_hole_to_copper_mm=.4,thickness_mm=1.6,copper_oz=1,source_of_3d='Manufacturer dimensions for components/connectors; HRO USB and breakout 3D envelopes are nominal; marketplace clones remain unmeasured',fabrication_notes='2-layer hand-assembly prototype; clearance >=0.21mm (PCBWave 8mil=0.2032mm), USB lands >=0.22mm, no 0.15mm fabrication exception. Independently review outer GND continuity, USB, RF and module fit.')
+ manifest['bench_validation']=revision_info['bench_validation']
  (m/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
- (m/'README.md').write_text(f'''# GemilaiMate Compact Shield {revision}: комплект прототипа\n\nНе отправлять в производство как проверенный серийный проект. Нужны независимая проверка схемы/BOM, реальные размеры модулей и согласование стека/USB с фабрикой. Аппаратных испытаний нет.\n\nGerber ZIP: два медных слоя, без платы-панели и без заказа монтажа. На обеих сторонах заливка GND; внутренних слоёв нет. BOM: количества на 1/5 PCB; DNP не устанавливать. HARNESSES рассчитан на одну кофемашину, не на пять. SMD CPL содержит центры компонентов и вид сверху; у WROOM учтён сдвиг от начала посадочного места. Модуль включён в SMD несмотря на тепловые PTH-площадки; проверить предпросмотр сборщика. ADS1115, MAX31855 и CJMCU вставляются в отдельные гнёзда; реальные платы и межрядье CJMCU пока не измерены. Гнёзда модулей и JST паять со стороны, указанной в BOM-THT.\n\nПод ручной монтаж: резисторы и малые конденсаторы 0805, 10 мкФ и предохранители 1206 — все с удлинёнными площадками HandSolder; SOT-23/SMA тоже HandSolder; микросхемы SOIC с шагом 1,27 мм. У полярных деталей на шелкографии точка первого вывода или черта катода. SMD паять до установки модулей: часть деталей стоит под ними. Основной модуль WROOM требует надёжной пайки центральной земли. Нужен ручной контроль сборки; один паяльник не гарантирует пайку скрытого контакта.\n\nСхема, ограничения питания и испытания: ../../../docs/compact-shield.md.\n''')
+ (m/'README.md').write_text(f'''# GemilaiMate Compact Shield {revision}: комплект прототипа\n\nНе отправлять в производство как проверенный серийный проект. Один экземпляр проверен на низковольтном стенде с установленным R43 1 кОм. После USB RESET ADS1115 выдавал 500 отсчётов/с без ошибок и пропусков. Холодный пуск после снятия питания и проверка датчика под давлением остаются отдельными испытаниями. См. [протокол стенда](../../../docs/compact-bench-2026-12-04.md). Нужны независимая проверка схемы/BOM, реальные размеры модулей и согласование стека/USB с фабрикой.\n\nGerber ZIP: два медных слоя, без платы-панели и без заказа монтажа. На обеих сторонах заливка GND; внутренних слоёв нет. BOM: количества на 1/5 PCB; DNP не устанавливать. HARNESSES рассчитан на одну кофемашину, не на пять. SMD CPL содержит центры компонентов и вид сверху; у WROOM учтён сдвиг от начала посадочного места. Модуль включён в SMD несмотря на тепловые PTH-площадки; проверить предпросмотр сборщика. ADS1115, MAX31855 и CJMCU вставляются в отдельные гнёзда; реальные платы и межрядье CJMCU пока не измерены. Гнёзда модулей и JST паять со стороны, указанной в BOM-THT.\n\nПод ручной монтаж: резисторы и малые конденсаторы 0805, 10 мкФ и предохранители 1206 — все с удлинёнными площадками HandSolder; SOT-23/SMA тоже HandSolder; микросхемы SOIC с шагом 1,27 мм. У полярных деталей на шелкографии точка первого вывода или черта катода. SMD паять до установки модулей: часть деталей стоит под ними. Основной модуль WROOM требует надёжной пайки центральной земли. Нужен ручной контроль сборки; один паяльник не гарантирует пайку скрытого контакта.\n\nСхема, ограничения питания и испытания: ../../../docs/compact-shield.md.\n''')
  if not a.no_previews:
   pv=H/'previews';pv.mkdir(exist_ok=True)
   for name,layers,mirror in [('board-top','F.Cu,F.Mask,F.Silkscreen,Edge.Cuts',False),('board-bottom','B.Cu,B.Mask,B.Silkscreen,Edge.Cuts',True),('assembly-top','F.Fab,F.Silkscreen,Edge.Cuts',False),('assembly-bottom','B.Fab,B.Silkscreen,Edge.Cuts',True)]:
@@ -84,5 +84,5 @@ def main():
   subprocess.run([sys.executable,str(H/'scripts/render_assembly.py')],check=True)
   subprocess.run([sys.executable,str(H/'scripts/make_template.py')],check=True)
  subprocess.run([sys.executable,str(H/'scripts/component_dimensions.py')],check=True)
- print('PASS compact shield prototype export; no physical assembly/flash or manufacturing release claimed')
+ print('PASS Compact prototype export, ERC/DRC/parity and fabrication data')
 if __name__=='__main__':main()

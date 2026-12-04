@@ -1,9 +1,9 @@
-(pcb "/home/ubuntu/codex-builds/gemilaimate-review-031/hardware/shield-compact/reports/unrouted.dsn"
+(pcb "/work/hardware/shield-compact/reports/unrouted.dsn"
   (parser
     (string_quote ")
     (space_in_quoted_tokens on)
     (host_cad "KiCad's Pcbnew")
-    (host_version "10.0.7-10.0.7~ubuntu26.04.1")
+    (host_version "10.0.7")
   )
   (resolution um 10)
   (unit um)
@@ -165,7 +165,7 @@
       (place R10 35000 -50324.999 front 90 (PN "10k 1%"))
       (place R1 5000 -49816.666 front 90 (PN "5.1k 1%"))
       (place R20 60500 -25416.666 front 90 (PN "10k 1%"))
-      (place R43 39500 -27958.333 front 90 (PN "10k 1%"))
+      (place R43 39500 -27958.333 front 90 (PN "1k 1%"))
       (place R32 59000 -15758.333 front 90 (PN "180R 1%"))
       (place R12 56500 -54000 front 90 (PN "47k 1%"))
       (place R42 58000 -29991.666 front 90 (PN 0R))

@@ -51,5 +51,5 @@ def main():
  subprocess.run([sys.executable,str(R/'tools/export_compact.py'),*(['--no-previews'] if a.no_previews else [])],check=True)
  subprocess.run([sys.executable,str(R/'tools/check_compact_shield.py')],check=True)
  assert hashlib.sha256((H/'gemilaimate-compact.kicad_pcb').read_bytes()).hexdigest()==cache['accepted_pcb_sha256'],'PCB did not reproduce exactly'
- print('PASS exact compact PCB reproduction from pinned geometry and copper; physical tests pending')
+ print('PASS exact Compact PCB reproduction from pinned geometry and copper')
 if __name__=='__main__':main()

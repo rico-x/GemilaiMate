@@ -239,10 +239,9 @@ r('R_EXTSCL','470R 1%',(33,32),'ALBA_SCL','EXT_SCL')
 # lets 5 V logic reach the ESP32. 5 V needs a deliberate 0R swap, not a loose jumper.
 r('R_TC3V3','0R',(36,40),'+3V3','TC_VIN')
 r('R_TC5V','0R',(36,42),'+5V_CORE','TC_VIN',dnp=True)
-# TXS0102 OE (TI SCES640L 8.3): held low until VCCA/VCCB are up. With no spare
-# controller pin for OE, a 10 ms RC releases it after the 3.3 V rail settles;
-# the capacitor also discharges OE with the rail on power-down.
-r('R_OE','10k 1%',(37,21),'+3V3','I2C_OE')
+# Allow for the measured 10 kΩ OE pulldown on the CJMCU-0102 module.
+# C17 still slows the OE edge; verify cold starts on the assembled board.
+r('R_OE','1k 1%',(37,21),'+3V3','I2C_OE')
 c('C_OE','1uF 16V X7R',(39,21),'I2C_OE')
 
 # Numeric KiCad designators; logical aliases remain stable for generators and

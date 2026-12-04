@@ -93,5 +93,5 @@ R39,R_EXTSDA,470R 1%,RC0805FR-07470RL,GemilaiMateCompact:R_0805_2012Metric_Pad1.
 R40,R_EXTSCL,470R 1%,RC0805FR-07470RL,GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,front,0,1,5
 R41,R_TC3V3,0R,RC0805JR-070RL,GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,front,0,1,5
 R42,R_TC5V,0R,RC0805JR-070RL,GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,front,1,0,0
-R43,R_OE,10k 1%,RC0805FR-0710KL,GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,front,0,1,5
+R43,R_OE,1k 1%,RC0805FR-071KL,GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,front,0,1,5
 C17,C_OE,1uF 16V X7R,GRM21BR71C105KA01L,GemilaiMateCompact:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,front,0,1,5
