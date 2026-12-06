@@ -169,8 +169,10 @@ aside.info .kicker { font: 600 11px var(--mono); text-transform: uppercase; lett
 .mains-card { grid-column: 1 / -1; border-color: var(--hazard); }
 .mains-card header { border-color: var(--hazard); }
 
-.rules { background: var(--sheet); border: 1.5px solid var(--ink); padding: 16px 20px; display: grid; gap: 10px; }
+.rules { background: var(--sheet); border: 1.5px solid var(--ink); padding: 16px 20px; display: grid; gap: 10px; scroll-margin-top: 16px; }
 .rules h2 { margin: 0; font: 700 22px/1.1 var(--display); letter-spacing: .02em; }
+.rules p { margin: 0; }
+.rules ul { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
 .rules ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; columns: 2 420px; column-gap: 36px; }
 .rules li { break-inside: avoid; font-size: 14px; max-width: 70ch; }
 .rules b { font-family: var(--mono); font-weight: 600; font-size: 13px; }
@@ -183,7 +185,7 @@ aside.info .kicker { font: 600 11px var(--mono); text-transform: uppercase; lett
     <h1>%%H1%%</h1>
     <div class="stamp">%%STAMP%%</div>
     <p>%%LEAD%%</p>
-    <nav>%%NAV%%</nav>
+    <nav>%%NAV%% · <a href="#machine-controls">Штатные кнопка и ручка</a> · <a href="#pump-check">Проверка помпы</a></nav>
     <div class="meta">%%META%%</div>
   </header>
 
@@ -197,7 +199,7 @@ aside.info .kicker { font: 600 11px var(--mono); text-transform: uppercase; lett
     <div class="sheet-row">
       <figure>
         <div class="draw">%%SVG%%</div>
-        <figcaption>%%CAPTION%%</figcaption>
+        <figcaption>%%CAPTION%% <a href="#machine-controls">Подключение штатной кнопки и ручки пара</a>.</figcaption>
       </figure>
       <aside class="info" aria-live="polite">
         <div class="kicker">Жгут</div>
@@ -239,6 +241,26 @@ aside.info .kicker { font: 600 11px var(--mono); text-transform: uppercase; lett
     </ol>
     <p class="src">%%SRC%%</p>
   </section>
+
+  <section class="rules" id="machine-controls">
+    <h2>Штатная кнопка пролива и ручка пара</h2>
+    <p>План подключения Gemilai 3007 через два Panasonic AQY212EH. Сначала сверить разъёмы и уровни на своей машине.</p>
+    <ul>
+      <li><strong>Пролив.</strong> Сигнал кнопки S1 включает первый PhotoMOS. Его выходные выводы 3 и 4 замыкают <code>%%BUTTON_REF%%.1 BREW</code> и <code>%%BUTTON_REF%%.3 GND</code>. На исследованной Gemilai кнопки Power, S1 и S2 кодируются резисторами 1, 10 и 30 кОм к 5 В на одной линии <code>PCB-C.2</code>. Если штатная цепь кнопок сохраняется, распознавать S1 через высокоомный пороговый каскад и выбрать, какая плата запускает пролив в каждом положении переключателя. Проверить, что Power и S2 не запускают пролив на GemilaiMate.</li>
+      <li><strong>Ручка пара.</strong> Состояние микрика считывается с отдельной линии <code>SW</code> через высокоомный вход с учётом активного LOW. Второй PhotoMOS замыкает <code>%%BUTTON_REF%%.2 STEAM</code> и <code>%%BUTTON_REF%%.4 GND</code>. Вход GaggiMate сообщает о положении ручки. В режиме Steam прошивка меняет уставку нагрева и может запускать Steam Assist по отдельной команде. Штатный клапан пара обслуживает Gemilai. ALT в v1.10.0 предназначен для помола.</li>
+      <li><strong>Входы PhotoMOS.</strong> Светодиоды питаются через токоограничивающие резисторы от своих драйверов. Резисторную лестницу кнопок и линию SW к светодиодам напрямую не подключать. Выходы PhotoMOS работают на стороне GemilaiMate, земли двух плат через этот жгут не объединяются.</li>
+      <li><strong>Режим кнопок.</strong> S1 даёт импульс, SW держит уровень. В GaggiMate v1.10.0 настройка <em>Momentary Buttons</em> общая. При выключенной настройке отпускание S1 останавливает пролив. При включённой закрытие ручки само по себе не выводит из Steam. Согласовать обработку сигналов в адаптере или прошивке и проверить оба фронта ручки, отпускание S1 и состояние при старте.</li>
+      <li><strong>Вторая кнопка S2.</strong> При занятом входе STEAM отдельная линия S2 требует дополнительного GPIO с обработкой в прошивке. Ванильная GaggiMate поддерживает виртуальную кнопку BREW + STEAM, для которой нужен отдельный формирователь одновременных сигналов. Если выделить вход STEAM под S2, в <em>Physical Buttons</em> можно выбрать промывку или профиль.</li>
+    </ul>
+    <p class="src"><a href="https://github.com/banoz/CRM3007L.FW/blob/fd4820c1d1ca28f6095b1fae60f5302e3a744472/README.md#L5-L43">Распиновка штатной платы</a> · <a href="https://industry.panasonic.com/ap/en/products/control/relay/photomos/number/aqy212eh">Паспорт AQY212EH</a> · <a href="https://github.com/jniebuhr/gaggimate/blob/v1.10.0/src/display/core/Controller.cpp#L1743-L1805">Логика кнопок GaggiMate v1.10.0</a></p>
+  </section>
+
+  <section class="rules" id="pump-check">
+    <h2>Отдельная проверка общей помпы</h2>
+    <p>Проверка в машине ещё не выполнена. До подключения силового жгута записать, когда штатная плата включает помпу, какие клапаны открыты и куда идёт вода при первичном заполнении, ожидании, проливе, паре и горячей воде, если такой режим есть.</p>
+    <p>Проверить, сохраняется ли подача воды в термоблок в выбранном положении переключателя. Силовые выходы штатной платы и RobotDyn не соединять параллельно. На стенде подтвердить остановку помпы, отсутствие обратного питания и отсутствие самозапуска после сброса или пропадания питания GemilaiMate.</p>
+    <p><a href="https://github.com/rico-x/GemilaiMate/blob/main/docs/bench.md#проверка-общей-помпы">Протокол проверки общей помпы</a></p>
+  </section>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -249,14 +271,15 @@ const DATA = %%D3%%;
 
 /* ---------- tabs ---------- */
 const TABS = { scheme: 'tab-scheme', model: 'tab-model', harness: 'tab-harness' };
-function showTab(name) {
-  if (!TABS[name]) name = 'scheme';
+function showTab(name, updateHash = true) {
   for (const [k, id] of Object.entries(TABS)) {
     const on = k === name;
     document.getElementById(id).setAttribute('aria-selected', on);
     document.getElementById('p-' + k).hidden = !on;
   }
-  try { history.replaceState(null, '', '#' + name); } catch (e) {}
+  if (updateHash) {
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+  }
   if (name === 'model') init3d();
 }
 for (const [k, id] of Object.entries(TABS)) document.getElementById(id).addEventListener('click', () => showTab(k));
@@ -578,6 +601,10 @@ function init3d() {
   (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); labelR.render(scene, camera); })();
 }
 
-window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
-showTab((location.hash || '#scheme').slice(1));
+function showTabFromHash() {
+  const name = location.hash.slice(1);
+  if (Object.hasOwn(TABS, name)) showTab(name, false);
+}
+window.addEventListener('hashchange', showTabFromHash);
+showTabFromHash();
 </script>
