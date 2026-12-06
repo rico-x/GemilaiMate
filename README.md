@@ -67,7 +67,7 @@
 - [Описание, допуски, питание, GPIO и приёмка](docs/compact-shield.md), [требования](docs/plans/compact-shield.md), [размеры компонентов](docs/component-dimensions.md).
 - KiCad: [`hardware/shield-compact/gemilaimate-compact.kicad_pro`](hardware/shield-compact/gemilaimate-compact.kicad_pro). Производство: [Gerber ZIP, BOM, CPL, жгуты](hardware/shield-compact/manufacturing/). Печать 1:1: [сверху](hardware/shield-compact/previews/assembly-1to1.pdf), [снизу](hardware/shield-compact/previews/assembly-bottom-1to1.pdf).
 
-Прошивка — цель `controller-compact` из текущих исходников; старый релиз v0.1.0 её не содержит. Самые трудные места ручной сборки — центральная земля WROOM и USB-C с шагом 0,5 мм. Реальные модули-клоны не замерены: до заказа приложить их к печати 1:1.
+Контроллер — официальный GaggiMate v1.10.0 с профилем Pro PCB Rev 1.1 (проверен на стенде), дисплей — из [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware). Архивная цель `controller-compact` собирается из исходников этого репозитория, в релиз v0.1.0 она не входит. Самые трудные места ручной сборки — центральная земля WROOM и USB-C с шагом 0,5 мм. Реальные модули-клоны не замерены: до заказа приложить их к печати 1:1.
 
 ![Compact: номинальная компоновка](hardware/shield-compact/previews/assembled-front.png)
 
@@ -79,7 +79,7 @@
 4. [Производство и бюджет](docs/manufacturing.md).
 5. [Сборка исходников и сопровождение](docs/development.md).
 
-Общая прошивка carrier и shield: [релиз v0.1.0](https://github.com/Rico-X/GemilaiMate/releases/tag/v0.1.0). Сетевое OTA отключено; устанавливать согласованную пару controller/display через USB.
+**Прошивка.** Текущая прошивка развивается в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware) на базе GaggiMate v1.10.0. Это официальный контроллер GaggiMate и дисплей GemilaiMate: русский язык, обновления из релизов форка, откат на официальный GaggiMate. 06.12.2026 дисплей из форка проверен с официальным контроллером на Compact. Архивная прошивка этого репозитория — [релиз v0.1.0](https://github.com/Rico-X/GemilaiMate/releases/tag/v0.1.0) для carrier и shield: сетевое OTA отключено, согласованную пару controller/display устанавливать через USB.
 
 | Путь | Содержание |
 |---|---|
