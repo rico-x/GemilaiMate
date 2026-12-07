@@ -79,7 +79,7 @@
 4. [Производство и бюджет](docs/manufacturing.md).
 5. [Сборка исходников и сопровождение](docs/development.md).
 
-**Прошивка.** Текущая прошивка развивается в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware) на базе GaggiMate v1.10.0. Это официальный контроллер GaggiMate и дисплей GemilaiMate: русский язык, обновления из релизов форка, откат на официальный GaggiMate. 06.12.2026 дисплей из форка проверен с официальным контроллером на Compact. Архивная прошивка этого репозитория — [релиз v0.1.0](https://github.com/Rico-X/GemilaiMate/releases/tag/v0.1.0) для carrier и shield: сетевое OTA отключено, согласованную пару controller/display устанавливать через USB.
+**Прошивка.** Текущая прошивка развивается в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware) на базе GaggiMate v1.10.0. Это официальный контроллер GaggiMate и дисплей GemilaiMate: русский язык, обновления из релизов форка, откат на официальный GaggiMate. [Снимки экрана и веб-интерфейса](https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/screens.md). 06.12.2026 дисплей из форка проверен с официальным контроллером на Compact. Архивная прошивка этого репозитория — [релиз v0.1.0](https://github.com/Rico-X/GemilaiMate/releases/tag/v0.1.0) для carrier и shield: сетевое OTA отключено, согласованную пару controller/display устанавливать через USB.
 
 | Путь | Содержание |
 |---|---|
