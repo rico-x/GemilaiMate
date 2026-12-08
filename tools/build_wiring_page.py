@@ -52,10 +52,9 @@ SWITCH_RULE = ("<b>Переключатель режима</b>: двухполю
                "подписать, винтовые клеммы закрыть. <a href=\"#pump-check\">Проверить общую помпу отдельно</a>.")
 BUTTON_NOTE = ("На разъём идут только изолированные замыкания на GND. Для S1 (пролив) и SW (ручка пара) "
                "предусмотрено по одному AQY212EH с отдельным входным драйвером.")
-# Optional water-level sensor, hand-wired to free DevKit pins (firmware peripheral port, see docs/interfaces.md).
-TOF_RULE = ("<b>Датчик уровня воды</b> (необязательно): VL53L0X навесным монтажом к выводам гнезда U1 снизу платы — "
-            "VIN → U1.1 (3V3), SDA → U1.8 (GPIO15), SCL → U1.9 (GPIO16), GND → U1.22. Провод до 50 см, свить с GND, "
-            "отдельно от сетевых.")
+# Optional water-level sensor: GaggiMate polls it on GPIO43/44, the DevKit USB-UART pins (see docs/interfaces.md).
+TOF_RULE = ("<b>Датчик уровня воды</b> (необязательно): официальная GaggiMate опрашивает VL53L0X на GPIO43/44, "
+            "к которым на DevKitC-1 подключён мост USB-UART. Подключение к этой плате не разработано и не проверено.")
 
 # =====================================================================================================
 # carrier v0.1: all modules on harnesses

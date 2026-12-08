@@ -1,7 +1,6 @@
 {
   "schematic_connectivity_matches_design": true,
   "connected_nets": 29,
-  "source_version": "v0.1.0",
   "firmware_profile": "GaggiMate Pro LEGO (ID 3)",
   "firmware_pin_checks": {
     "pumpPin": {

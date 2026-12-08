@@ -1,8 +1,7 @@
 {
-  "profile": "GaggiMate Pro LEGO",
-  "hardware_id": 3,
-  "status": "source-checked; no physical test",
-  "upstream_commit": "43d2a7ba2299c196fd67c001f455985e07e57a49",
+  "profile": "GaggiMate Pro Rev 1.1",
+  "hardware_id": 4,
+  "status": "source-checked by tools/check_compact_firmware.py; ID=4 confirmed on the bench",
   "gpio": {
     "pump": 9,
     "zero_cross": 21,
@@ -47,12 +46,8 @@
     36,
     37
   ],
-  "legacy_peripheral_gpio": {
-    "sda": 15,
-    "scl": 16
-  },
   "physical_flash_mb": 16,
   "compatible_layout_flash_mb": 8,
   "psram_mb": 8,
-  "firmware_target": "controller-compact"
+  "upstream_ref": "v1.10.0"
 }

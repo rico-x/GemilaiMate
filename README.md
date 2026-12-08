@@ -12,7 +12,7 @@
 
 **Сайт проекта: [rico-x.github.io/GemilaiMate](https://rico-x.github.io/GemilaiMate/)** — все платы, схемы подключения с 3D, закупка и пошаговый монтаж Compact.
 
-Этот репозиторий — единственный источник по железу: KiCad, Gerber, BOM, жгуты, сборка, закупка, стендовые протоколы и сайт. Прошивка дисплея развивается в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware), контроллер работает на официальном GaggiMate. В `firmware/` хранится архивная прошивка v0.1.0.
+Этот репозиторий — единственный источник по железу: KiCad, Gerber, BOM, жгуты, сборка, закупка, стендовые протоколы и сайт. Прошивка дисплея развивается в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware), контроллер работает на официальном GaggiMate.
 
 ## Три варианта платы
 
@@ -69,7 +69,7 @@
 - [Описание, допуски, питание, GPIO и приёмка](docs/compact-shield.md), [требования](docs/plans/compact-shield.md), [размеры компонентов](docs/component-dimensions.md).
 - KiCad: [`hardware/shield-compact/gemilaimate-compact.kicad_pro`](hardware/shield-compact/gemilaimate-compact.kicad_pro). Производство: [Gerber ZIP, BOM, CPL, жгуты](hardware/shield-compact/manufacturing/). Печать 1:1: [сверху](hardware/shield-compact/previews/assembly-1to1.pdf), [снизу](hardware/shield-compact/previews/assembly-bottom-1to1.pdf).
 
-Контроллер — официальный GaggiMate v1.10.0 с профилем Pro PCB Rev 1.1 (проверен на стенде), дисплей — из [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware). Архивная цель `controller-compact` собирается из исходников этого репозитория, в релиз v0.1.0 она не входит. Самые трудные места ручной сборки — центральная земля WROOM и USB-C с шагом 0,5 мм. Реальные модули-клоны не замерены: до заказа приложить их к печати 1:1.
+Контроллер — официальный GaggiMate v1.10.0 с профилем Pro PCB Rev 1.1 (проверен на стенде), дисплей — из [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware). Самые трудные места ручной сборки — центральная земля WROOM и USB-C с шагом 0,5 мм. Реальные модули-клоны не замерены: до заказа приложить их к печати 1:1.
 
 ![Compact: номинальная компоновка](hardware/shield-compact/previews/assembled-front.png)
 
@@ -81,15 +81,14 @@
 4. [Производство и бюджет](docs/manufacturing.md).
 5. [Сборка исходников и сопровождение](docs/development.md).
 
-**Прошивка.** Текущая прошивка развивается в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware) на базе GaggiMate v1.10.0. Это официальный контроллер GaggiMate и дисплей GemilaiMate: русский язык, обновления из релизов форка, откат на официальный GaggiMate. [Снимки экрана и веб-интерфейса](https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/screens.md). Экран с ванильным GaggiMate переводится на GemilaiMate по USB с сохранением настроек: [инструкция](https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/vanilla-to-gemilaimate.md), [релизы](https://github.com/rico-x/GemilaiMate-Firmware/releases). Порядок прошивки плат — в [инструкции](docs/flashing.md). 06.12.2026 дисплей из форка проверен с официальным контроллером на Compact. Архивная прошивка этого репозитория — [релиз v0.1.0](https://github.com/Rico-X/GemilaiMate/releases/tag/v0.1.0) для carrier и shield: сетевое OTA отключено, согласованную пару controller/display устанавливать через USB.
+**Прошивка.** Текущая прошивка развивается в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware) на базе GaggiMate v1.10.0. Это официальный контроллер GaggiMate и дисплей GemilaiMate: русский язык, обновления из релизов форка, откат на официальный GaggiMate. [Снимки экрана и веб-интерфейса](https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/screens.md). Экран с ванильным GaggiMate переводится на GemilaiMate по USB с сохранением настроек: [инструкция](https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/vanilla-to-gemilaimate.md), [релизы](https://github.com/rico-x/GemilaiMate-Firmware/releases). Порядок прошивки плат — в [инструкции](docs/flashing.md). 06.12.2026 дисплей из форка проверен с официальным контроллером на Compact.
 
 | Путь | Содержание |
 |---|---|
-| `firmware/` | Архивная прошивка v0.1.0: контроллер, дисплей, веб-интерфейс, протокол и тесты |
 | `hardware/carrier/` | Carrier v0.1 90×46 с жгутами; исходная плата без изменений |
 | `hardware/shield/` | Shield v0.2.4 90×75 с модульными гнёздами; отдельные KiCad, Gerber/BOM, SVG 1:1 |
 | `hardware/shield-compact/` | Compact 0.3.1: KiCad, схема, проверки, рендеры и опытный производственный комплект; N16R8, без DevKit |
-| `tools/` | Генераторы страниц, экспорт и проверки аппаратных файлов; сборка и прошивальщик архива v0.1.0 |
+| `tools/` | Генераторы страниц, экспорт и проверки аппаратных файлов, сверка с профилями GaggiMate |
 | `docs/` | Документация текущей версии и страницы GitHub Pages |
 
 Адаптация под Gemilai, платы и сопровождение: **Rico-X**. Код основан на GaggiMate авторства jniebuhr и участников проекта; изменения и лицензии указаны в [NOTICE](NOTICE.md) и [LICENSE](LICENSE.md). Это независимая адаптация, без заявления о проверенной совместимости или одобрении исходными авторами.

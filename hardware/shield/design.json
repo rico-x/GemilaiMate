@@ -2231,13 +2231,11 @@
       "footprint": "GemilaiMate:U3_SOT-23-5"
     }
   ],
-  "source_version": "v0.1.0",
   "mains_on_board": false,
   "stack_clearance_under_devkit_mm_min": 5,
   "project": "GemilaiMate",
   "author": "Rico-X",
   "repository": "https://github.com/Rico-X/GemilaiMate",
-  "firmware_ref": "v0.1.0",
   "hardware_tested": false,
   "mount_positions_in_machine_verified": false,
   "mechanical_access": [

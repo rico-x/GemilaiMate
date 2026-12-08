@@ -284,7 +284,7 @@ SPEC = dict(project='GemilaiMate Compact Shield', revision=REV['revision'], date
             rf_keepout=[5.5+json.loads((HERE/'layout-config.json').read_text()).get('layout_offset_x_mm',0),-8,24.5+json.loads((HERE/'layout-config.json').read_text()).get('layout_offset_x_mm',0),-.1],
             module_body=[6+json.loads((HERE/'layout-config.json').read_text()).get('layout_offset_x_mm',0),-7.15,24+json.loads((HERE/'layout-config.json').read_text()).get('layout_offset_x_mm',0),18.35],
             mounts_mm=json.loads((HERE/'layout-config.json').read_text())['mounts_mm'],
-            firmware_target='controller-compact', parts=PARTS)
+            parts=PARTS)
 
 if __name__ == '__main__':
     (HERE/'circuit.json').write_text(json.dumps(SPEC,ensure_ascii=False,indent=2)+'\n')

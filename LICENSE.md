@@ -6,4 +6,4 @@ GemilaiMate is an adaptation of GaggiMate. The derived project and contributions
 - Legal code: https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.en
 - Original attribution and modification notice: [NOTICE.md](NOTICE.md)
 
-Third-party components retain their own licenses and copyright notices in their source files. In particular, vendored BLE scale support is MIT-licensed; see `firmware/lib/esp-arduino-ble-scales/LICENSE`. This license notice does not replace those separate licenses.
+Third-party components retain their own licenses and copyright notices in their source files. This license notice does not replace those separate licenses.

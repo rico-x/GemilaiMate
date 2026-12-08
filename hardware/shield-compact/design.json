@@ -50,7 +50,6 @@
       58.0
     ]
   ],
-  "firmware_target": "controller-compact",
   "parts": [
     {
       "ref": "U1",

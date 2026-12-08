@@ -3,13 +3,12 @@ on:
   push:
     branches: [main]
   pull_request:
-  schedule:
-    - cron: '17 4 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   checks:
+    name: Hardware files and GaggiMate profiles
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
@@ -18,29 +17,15 @@ jobs:
           python-version: '3.12'
           cache: pip
           cache-dependency-path: requirements-dev.txt
-      - uses: actions/setup-node@v7.1.0
-        with:
-          node-version: '22'
-          cache: npm
-          cache-dependency-path: firmware/web/package-lock.json
-      - name: Install build tools
+      - name: Install tools
         run: python -m pip install -r requirements-dev.txt
-      - name: Controller sources from GemilaiMate-Firmware
+      - name: Controller sources of the official GaggiMate release
         run: |
-          git clone --quiet --depth 1 --branch gemilaimate --filter=blob:none --sparse https://github.com/rico-x/GemilaiMate-Firmware.git "$RUNNER_TEMP/GemilaiMate-Firmware"
-          git -C "$RUNNER_TEMP/GemilaiMate-Firmware" sparse-checkout set lib/GaggiMateController/src
-          echo "GEMILAIMATE_FIRMWARE=$RUNNER_TEMP/GemilaiMate-Firmware" >> "$GITHUB_ENV"
-      - name: Current files and host tests
-        run: |
-          python tools/check_project.py
-          sh tools/run_host_tests.sh
-          python tools/test_flash.py
-          python tools/test_controller_profiles.py
-      - name: Build legacy, compact and display firmware plus Web UI
-        run: python tools/build_release.py
-      - name: Additional native tests
-        working-directory: firmware
-        run: pio test -e native
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch v1.10.0 --filter=blob:none --sparse https://github.com/jniebuhr/gaggimate.git "$RUNNER_TEMP/gaggimate"
+          git -C "$RUNNER_TEMP/gaggimate" sparse-checkout set lib/GaggiMateController/src
+          echo "GEMILAIMATE_FIRMWARE=$RUNNER_TEMP/gaggimate" >> "$GITHUB_ENV"
+      - name: Current files, netlists against controller profiles
+        run: python tools/check_project.py
   hardware:
     name: KiCad 10 reproduction
     runs-on: ubuntu-latest
@@ -54,11 +39,11 @@ jobs:
           apt-get install -y -qq git python3-pip python3-shapely >/dev/null
           python3 -m pip install -q --break-system-packages sexpdata==1.0.2
       - uses: actions/checkout@v7.0.1
-      - name: Controller sources from GemilaiMate-Firmware
+      - name: Controller sources of the official GaggiMate release
         run: |
-          git clone --quiet --depth 1 --branch gemilaimate --filter=blob:none --sparse https://github.com/rico-x/GemilaiMate-Firmware.git "$RUNNER_TEMP/GemilaiMate-Firmware"
-          git -C "$RUNNER_TEMP/GemilaiMate-Firmware" sparse-checkout set lib/GaggiMateController/src
-          echo "GEMILAIMATE_FIRMWARE=$RUNNER_TEMP/GemilaiMate-Firmware" >> "$GITHUB_ENV"
+          git -c advice.detachedHead=false clone --quiet --depth 1 --branch v1.10.0 --filter=blob:none --sparse https://github.com/jniebuhr/gaggimate.git "$RUNNER_TEMP/gaggimate"
+          git -C "$RUNNER_TEMP/gaggimate" sparse-checkout set lib/GaggiMateController/src
+          echo "GEMILAIMATE_FIRMWARE=$RUNNER_TEMP/gaggimate" >> "$GITHUB_ENV"
       - name: Committed CAM matches fresh ERC/DRC and export
         run: |
           python3 tools/verify_cam.py
