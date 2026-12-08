@@ -209,7 +209,7 @@ def carrier():
                  "и прозвонить цепи. Корпус J6 shield 1×5 здесь не применяется.",
             NAV=f'<a href="index.html">Все варианты плат</a> · <a href="shield-wiring.html">shield v{rev} · 90×75 мм</a> · '
                 '<a href="compact-wiring.html">Compact · 76×61 мм</a>',
-            META="GemilaiMate v{version} · carrier v0.1 · Gemilai 3007Z · {nh} низковольтных жгутов, {nw} проводов",
+            META="GemilaiMate · carrier v0.1 · Gemilai 3007Z · {nh} низковольтных жгутов, {nw} проводов",
             CAPTION="Каждый провод идёт от контакта разъёма carrier к выводу модуля в том порядке, как на модуле. "
                     "Перекрещенные пары в жгутах J2 и J8 — так и должно быть: порядок выводов на модулях отличается "
                     "от порядка на carrier. Сетевая часть заштрихована.",
@@ -424,7 +424,7 @@ def shield():
                  "не над платой.",
             NAV='<a href="index.html">Все варианты плат</a> · <a href="shield.html">рендеры, маркировка и шаблон 1:1 shield</a> · '
                 '<a href="wiring.html">carrier v0.1 · 90×46 мм</a> · <a href="compact-wiring.html">Compact · 76×61 мм</a>',
-            META=f"GemilaiMate v{{version}} · shield v{rev} · Gemilai 3007Z · {{nh}} низковольтных жгутов, {{nw}} проводов · "
+            META=f"GemilaiMate · shield v{rev} · Gemilai 3007Z · {{nh}} низковольтных жгутов, {{nw}} проводов · "
                  f"3 модуля в гнёздах",
             CAPTION="ADS1115, TXS0102 и MAX31855 вставлены в гнёзда J2, J7 и J3 — проводов к ним нет. Каждый провод жгута "
                     "идёт от контакта разъёма shield к выводу модуля. Перекрещенная пара в J8 — так и должно быть: порядок "
@@ -653,7 +653,7 @@ def compact():
                  "USB-C J1 используется для прошивки и чтения лога.",
             NAV='<a href="index.html">Все варианты плат</a> · <a href="compact.html">Compact: рендеры и распиновка</a> · '
                 '<a href="compact-purchase.html">закупка</a> · <a href="compact-assembly.html">пошаговый монтаж</a>',
-            META=f"GemilaiMate v{{version}} · Compact {rev} · 76×61 мм, 2 слоя · Gemilai 3007Z · {{nh}} низковольтных жгутов, "
+            META=f"GemilaiMate · Compact {rev} · 76×61 мм, 2 слоя · Gemilai 3007Z · {{nh}} низковольтных жгутов, "
                  f"{{nw}} проводов · 3 модуля в гнёздах",
             CAPTION="Вид сверху. ADS1115, CJMCU-0102 и MAX31855 вставлены в гнёзда J2, J19 и J3 — проводов к ним нет. Разъёмы "
                     "J4–J15 стоят снизу платы; на схеме показано их положение в плане. J10 (не устанавливается), J11 ALT и J12 ToF "
@@ -954,7 +954,7 @@ def build(v):
     nwires = sum(len(r["segs"]) for r in v["routes"])
     t = v["texts"]
     tex = base64.b64encode(v["tex"].read_bytes()).decode()
-    meta = t["META"].format(version=(REPO / "VERSION").read_text().strip(), nh=len(v["routes"]), nw=nwires)
+    meta = t["META"].format(nh=len(v["routes"]), nw=nwires)
     body = TEMPLATE.read_text()
     for key in ("TITLE", "H1", "STAMP", "LEAD", "NAV", "CAPTION", "NOTE3D", "SRC"):
         body = body.replace(f"%%{key}%%", t[key])

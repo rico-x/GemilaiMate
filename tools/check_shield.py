@@ -199,7 +199,7 @@ def main():
   c=parts[row['Designator']]
   assert abs(float(row['Mid_X_mm'])-c['x'])<.00001
   assert abs(float(row['Mid_Y_mm'])-(75-c['y']))<.00001
- subprocess.run([sys.executable,str(H/'scripts/verify_netlist.py')],check=True,stdout=subprocess.DEVNULL)
+ subprocess.run([sys.executable,str(H/'scripts/verify_netlist.py'),'--check'],check=True,stdout=subprocess.DEVNULL)
  subprocess.run([sys.executable,str(R/'tools/build_shield_page.py'),'--check'],check=True,stdout=subprocess.DEVNULL)
  report=dict(revision=d['revision'],pcb_sha256=stats['pcb_sha256'],nominal_module_plug_cable_envelopes='PASS',
              marking_checks='PASS: square pad 1, endpoint words follow physical pad X, labels next to own rows, full outlines; all visible front/back texts clear of vias; selected track checks retained',

@@ -218,7 +218,7 @@ def landing(D):
         dict(cls=" now", name=f"Compact {D['rev']}", ver="76×61 мм · 2 слоя · WROOM на плате",
              text="ESP32-S3-WROOM-1-N16R8 и USB-C распаяны на плате, модули в гнёздах сверху, все кабельные JST снизу. "
                   f"Паяется вручную: 0805/1206, SOT-23, SOIC. {D['man']['smd_placements']} SMD-установок. "
-                  "Прошивка <code>controller-compact</code>, ID=4.",
+                  "GaggiMate Pro PCB Rev 1.1, ID=4.",
              links=[("compact.html", "Обзор и распиновка", True), ("compact-wiring.html", "Подключение и 3D", False),
                     ("compact-purchase.html", "Закупка", False), ("compact-assembly.html", "Пошаговый монтаж", False),
                     (BLOB + "docs/compact-bench-2026-12-07.md", "Протокол испытаний Compact", False)]),
@@ -235,8 +235,8 @@ def landing(D):
         '<tr><td>ADS1115 / MAX31855 / TXS0102</td><td>на жгутах</td><td>в гнёздах</td><td>в гнёздах</td></tr>'
         '<tr><td>Жгуты базовой машины</td><td>9 жгутов, 37 проводов</td><td>6 жгутов, 18 проводов</td><td>6 жгутов, 18 проводов</td></tr>'
         '<tr><td>USB</td><td>на DevKit</td><td>на DevKit</td><td>USB-C на плате, прошивка и диагностика</td></tr>'
-        '<tr><td>Цель прошивки</td><td><code>controller</code>, ID=3</td><td><code>controller</code>, ID=3</td>'
-        '<td><code>controller-compact</code>, ID=4</td></tr>'
+        '<tr><td>Профиль GaggiMate</td><td>Pro LEGO, ID=3</td><td>Pro LEGO, ID=3</td>'
+        '<td>Pro PCB Rev 1.1, ID=4</td></tr>'
         f'<tr><td>SMD</td><td>{stats("carrier")} шт.</td><td>{stats("shield")} шт.</td>'
         f'<td>{D["man"]["smd_placements"]} шт., в том числе WROOM и USB-C с шагом 0,5 мм</td></tr>'
         '<tr><td>Статус в железе</td><td>Аппаратно не проверен.</td>'
@@ -265,7 +265,7 @@ def landing(D):
                 h1="GemilaiMate · платы", current="index.html", stamp="Shield · низковольтный стенд пройден 01.12.2026",
                 lead="Управление проливом Gemilai 3007Z на прошивке, основанной на GaggiMate. Три независимых варианта "
                      "низковольтной платы; GPIO и логика прошивки общие, отличаются компоновка, контроллер и сборка.",
-                meta="GemilaiMate v0.1.0 · carrier v0.1 · shield v0.2.4 · Compact " + D["rev"] + " · Rico-X",
+                meta="GemilaiMate · carrier v0.1 · shield v0.2.4 · Compact " + D["rev"] + " · Rico-X",
                 body=body)
 
 
@@ -280,7 +280,7 @@ def overview(D):
              ("Кабели", "JST PH/XH снизу · 6 базовых"), ("SMD", f'{m["smd_placements"]} установок, 0805+'),
              ("Дорожка / зазор", f'{fnum(m["minimum_track_mm"])} / {fnum(m["minimum_copper_clearance_mm"])} мм'),
              ("Переход", f'{fnum(m["via_diameter_drill_mm"][0])} / {fnum(m["via_diameter_drill_mm"][1])} мм'),
-             ("Крепёж", "4 × M2 нейлон, головка ≤ 4 мм"), ("Прошивка", "controller-compact · ID=4")]
+             ("Крепёж", "4 × M2 нейлон, головка ≤ 4 мм"), ("Профиль GaggiMate", "Pro PCB Rev 1.1 · ID=4")]
     spec_html = '<div class="specs">' + "".join(f"<div><b>{k}</b><span>{esc(v)}</span></div>" for k, v in specs) + "</div>"
     links = ('<ul class="links">'
              '<li><a class="primary" href="compact-assembly.html">Пошаговый монтаж</a></li>'
@@ -623,14 +623,12 @@ def steps(D):
              checks=["Каждый разъём прижат к плате и стоит своей позицией по шелкографии.",
                      "J4 контакт 2 звонится на TP6 (GND); J4 контакт 1 на GND не звонится."]),
         dict(id="flash", title="Первая прошивка без модулей", refs=[],
-             text=["Модули, экран и силовые блоки отключены. Прошивка — цель <code>controller-compact</code> из текущего "
-                   "пакета (ID=4) по <a href=\"" + BLOB + "docs/flashing.md\">инструкции</a>:",
-                   "<code>python tools/flash.py controller-compact --package releases/firmware --port ПОРТ --fresh</code> — "
-                   "сначала без <code>--flash</code> (только проверка), затем с ним. Перед экспериментами сохранить полный "
-                   "дамп 16 MB.",
+             text=["Модули, экран и силовые блоки отключены. На стенде использовалась официальная GaggiMate v1.10.0. "
+                   "Перед записью сохранить полный дамп 16 MB и сверить целевой порт. <a href=\"" + BLOB +
+                   "docs/flashing.md\">Инструкция</a>.",
                    "Если загрузчик не запускается сам: удерживать BOOT, нажать и отпустить RESET, отпустить BOOT."],
              probes=["J1", "SW1", "SW2"],
-             checks=["Проверка flash.py без <code>--flash</code> прошла, запись завершилась без ошибок.",
+             checks=["Средство прошивки подтвердило запись. В логе при старте определился Pro PCB Rev 1.1, ID=4.",
                      "После RESET контроллер загружается и снова виден по USB без кнопки BOOT."]),
         dict(id="modules", title="Модули — по одному", refs=sockets,
              img=("assembled-front.png", "Compact в сборе с модулями в гнёздах"),
@@ -778,7 +776,7 @@ def md_link(url):
     if url.startswith(BLOB + "docs/"):
         return url[len(BLOB + "docs/"):]
     if url.startswith((BLOB, RAW)):
-        return "../" + url.split("/main/", 1)[1]
+        return "../" + url.removeprefix(BLOB).removeprefix(RAW)
     if not url.startswith("http"):
         return PAGES + url
     return url

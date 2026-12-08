@@ -2,7 +2,7 @@
   "schematic_connectivity_matches_design": true,
   "connected_nets": 29,
   "source_version": "v0.1.0",
-  "firmware_ref": "v0.1.0",
+  "firmware_profile": "GaggiMate Pro LEGO (ID 3)",
   "firmware_pin_checks": {
     "pumpPin": {
       "gpio": 9,
@@ -87,7 +87,7 @@
       377.9319654427646
     ]
   },
-  "adc_attached_before_settling": true,
+  "adc_input_mode": "INPUT_PULLDOWN",
   "adc_settling_ms": 10,
   "board_id_window_mv": [
     300,
@@ -104,6 +104,6 @@
     "30-60kohm internal pulls are scenario values, not guaranteed component limits.",
     "ADC error, GPIO source impedance and physical variation still need bench measurement.",
     "ERC does not model module internals or certify mains isolation.",
-    "No physical assembly or USB upload has been performed."
+    "The netlist check does not exercise the physical assembly."
   ]
 }

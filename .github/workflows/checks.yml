@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +25,11 @@ jobs:
           cache-dependency-path: firmware/web/package-lock.json
       - name: Install build tools
         run: python -m pip install -r requirements-dev.txt
+      - name: Controller sources from GemilaiMate-Firmware
+        run: |
+          git clone --quiet --depth 1 --branch gemilaimate --filter=blob:none --sparse https://github.com/rico-x/GemilaiMate-Firmware.git "$RUNNER_TEMP/GemilaiMate-Firmware"
+          git -C "$RUNNER_TEMP/GemilaiMate-Firmware" sparse-checkout set lib/GaggiMateController/src
+          echo "GEMILAIMATE_FIRMWARE=$RUNNER_TEMP/GemilaiMate-Firmware" >> "$GITHUB_ENV"
       - name: Current files and host tests
         run: |
           python tools/check_project.py
@@ -47,6 +54,11 @@ jobs:
           apt-get install -y -qq git python3-pip python3-shapely >/dev/null
           python3 -m pip install -q --break-system-packages sexpdata==1.0.2
       - uses: actions/checkout@v7.0.1
+      - name: Controller sources from GemilaiMate-Firmware
+        run: |
+          git clone --quiet --depth 1 --branch gemilaimate --filter=blob:none --sparse https://github.com/rico-x/GemilaiMate-Firmware.git "$RUNNER_TEMP/GemilaiMate-Firmware"
+          git -C "$RUNNER_TEMP/GemilaiMate-Firmware" sparse-checkout set lib/GaggiMateController/src
+          echo "GEMILAIMATE_FIRMWARE=$RUNNER_TEMP/GemilaiMate-Firmware" >> "$GITHUB_ENV"
       - name: Committed CAM matches fresh ERC/DRC and export
         run: |
           python3 tools/verify_cam.py

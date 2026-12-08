@@ -1,18 +1,17 @@
 # Разработка и сборка
 
-Для сборки нужен только этот репозиторий, Python 3.12, Node.js 22 или новее с npm, Git при получении исходников и доступ к реестрам обычных внешних библиотек. ZIP исходников также собирается: версия читается из `VERSION`, Git-теги родительского проекта не используются. BLE-библиотека весов включена в `firmware/lib/`.
+Этот репозиторий — аппаратная часть GemilaiMate: KiCad, производственные файлы, жгуты, сборка, закупка, стендовые протоколы и сайт. Текущая прошивка дисплея, её сборка и релизы находятся в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/docs/development.md). Контроллер работает на официальном GaggiMate. В `firmware/` хранится архивная прошивка v0.1.0.
+
+## Проверка аппаратных файлов
 
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-dev.txt
-sh tools/run_host_tests.sh
-.venv/bin/python tools/test_flash.py
-.venv/bin/python tools/build_release.py
+git clone -b gemilaimate https://github.com/rico-x/GemilaiMate-Firmware.git ../GemilaiMate-Firmware
+.venv/bin/python tools/check_project.py
 ```
 
-`build_release.py` собирает веб-интерфейс, затем controller/display и LittleFS, проверяет образы esptool, создаёт `releases/firmware/` и ZIP текущей версии. Последовательность сохраняет BIN каждой цели до переключения окружения PlatformIO. `--skip-web` допустим только при уже собранном актуальном Web UI. Прямой `pio run -e display` без Web assets завершается ошибкой, чтобы не получить приложение с пустым интерфейсом.
-
-Ручные команды из `firmware/`: `bash scripts/build_webui.sh`, затем `pio run -e controller`, `pio run -e display`, `pio run -e display -t buildfs`. Host-сценарии запускаются отдельным shell-скриптом; дополнительные Unity-тесты: `pio test -e native`.
+`hardware/carrier/scripts/verify_netlist.py` и такой же скрипт shield сверяют netlist с профилем Pro LEGO (ID=3) в исходниках контроллера GaggiMate. Исходники берутся из форка: путь задаёт `GEMILAIMATE_FIRMWARE`, по умолчанию это соседний каталог `../GemilaiMate-Firmware`. С `--check` скрипт сравнивает `verification.json` и `schematic-pad-nets.json` без записи. CI забирает ветку `gemilaimate` форка при каждом push и раз в неделю, чтобы заметить изменение профиля после обновления от GaggiMate.
 
 KiCad 10.0.7 использован для текущих производственных файлов. Открыть `hardware/carrier/gemilaimate-carrier.kicad_pro`; локальные библиотеки находятся рядом. После правки схемы/PCB обязательно повторить ERC, заполнить зоны, DRC с `--schematic-parity` и все уровни важности, сверку GPIO и экспорт производства. Команды экспорта реализованы в `tools/export_hardware.py`. Для скриптов pcbnew нужен Python, поставляемый с KiCad; для PDF и проверки netlist - Python из venv.
 
@@ -20,11 +19,9 @@ KiCad 10.0.7 использован для текущих производств
 
 Страницы подключения [docs/wiring.html](wiring.html) (carrier) и [docs/shield-wiring.html](shield-wiring.html) (shield) генерирует `tools/build_wiring_page.py` из `connections.csv` своего варианта, для shield также из `design.json` (контуры модулей в гнёздах, ответные колодки, крепёж, зона USB). Описания модулей и жгутов — в самом скрипте, шаблон общий: `tools/wiring_template.html`; текстура платы встраивается из `previews/board-top.png`. После изменения разъёмов, модулей или превью перезапустить скрипт. `tools/check_project.py` вызывает его с `--check` и падает, если какая-либо страница устарела. `--fragment PATH` дополнительно пишет страницу carrier без обёртки документа для публикации отдельно. Workflow `.github/workflows/pages.yml` при изменении страниц в `main` публикует их на [GitHub Pages](https://rico-x.github.io/GemilaiMate/wiring.html).
 
-Проект имеет собственную историю Git и один актуальный набор материалов. Автоматического слияния или отслеживания исходного проекта нет. Полезные исправления переносятся вручную/патчем с адаптацией имён, проверкой лицензии и повторением тестов. При изменении кода обновлять `VERSION`, документацию, отчёты и согласованную пару прошивок; публиковать только текущие артефакты с явно указанным статусом аппаратных испытаний.
-
 ## Второй аппаратный вариант shield
 
-Carrier v0.1 сохраняется в hardware/carrier. Shield v0.2.4 — в hardware/shield; файл gemilaimate-shield.kicad_pro открывается отдельно, со своими локальными библиотеками. Общая прошивка остаётся v0.1.0, исходники firmware не менялись.
+Carrier v0.1 сохраняется в hardware/carrier. Shield v0.2.4 — в hardware/shield; файл gemilaimate-shield.kicad_pro открывается отдельно, со своими локальными библиотеками. Запуск Shield на GaggiMate v1.10.0 зафиксирован в [протоколе стенда](shield-bench-2026-12-01.md).
 
 Проверка: `.venv/bin/python tools/check_project.py` проверяет все три варианта. Для восстановления shield из актуального carrier: KiCad Python запускает `hardware/shield/scripts/make_shield.py`, затем `route_shield.py`; обычный Python запускает `make_schematic.py`. Полный электрический/CAM экспорт: `.venv/bin/python tools/export_shield.py --kicad-cli /path/to/kicad-cli --kicad-python /path/to/kicad-python`. Скрипт останавливается при любом ERC/DRC/unconnected/parity и формирует отдельный prototype ZIP.
 
@@ -68,4 +65,24 @@ Run `python tools/test_silk_clearance.py` in a Python environment with KiCad's `
 
 ## Compact
 
-Новая цель `controller-compact` использует Alba 43/44, сохраняя остальные GPIO Pro LEGO. Прежняя `controller` остаётся на 15/16. Полный пакет `tools/build_release.py` теперь содержит три цели и согласованный display. Защита от смешения аппаратных профилей проверяется `python tools/test_controller_profiles.py`. Аппаратная сборка и воспроизведение описаны в [Compact Shield](compact-shield.md).
+В официальной сборке `controller` Compact использует профиль Pro PCB Rev 1.1 (ID=4) и линии Alba GPIO43/44. Carrier и Shield используют профиль Pro LEGO (ID=3). Аппаратная сборка и воспроизведение описаны в [Compact Shield](compact-shield.md).
+
+## Архивная прошивка v0.1.0
+
+Для сборки нужен только этот репозиторий, Python 3.12, Node.js 22 или новее с npm, Git при получении исходников и доступ к реестрам обычных внешних библиотек. ZIP исходников также собирается: версия читается из `VERSION`, Git-теги родительского проекта не используются. BLE-библиотека весов включена в `firmware/lib/`.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+sh tools/run_host_tests.sh
+.venv/bin/python tools/test_flash.py
+.venv/bin/python tools/build_release.py
+```
+
+`build_release.py` собирает веб-интерфейс, затем controller/display и LittleFS, проверяет образы esptool, создаёт `releases/firmware/` и ZIP текущей версии. Последовательность сохраняет BIN каждой цели до переключения окружения PlatformIO. `--skip-web` допустим только при уже собранном актуальном Web UI. Прямой `pio run -e display` без Web assets завершается ошибкой, чтобы не получить приложение с пустым интерфейсом.
+
+Ручные команды из `firmware/`: `bash scripts/build_webui.sh`, затем `pio run -e controller`, `pio run -e display`, `pio run -e display -t buildfs`. Host-сценарии запускаются отдельным shell-скриптом; дополнительные Unity-тесты: `pio test -e native`.
+
+Архивная цель `controller-compact` использует Alba 43/44, сохраняя остальные GPIO Pro LEGO; `controller` остаётся на 15/16. Пакет `tools/build_release.py` содержит три цели и согласованный display. Защита от смешения аппаратных профилей проверяется `python tools/test_controller_profiles.py`.
+
+Проект имеет собственную историю Git и один актуальный набор материалов. Автоматического слияния или отслеживания исходного проекта нет. Полезные исправления переносятся вручную/патчем с адаптацией имён, проверкой лицензии и повторением тестов. При изменении кода обновлять `VERSION`, документацию, отчёты и согласованную пару прошивок; публиковать только текущие артефакты с явно указанным статусом аппаратных испытаний.
