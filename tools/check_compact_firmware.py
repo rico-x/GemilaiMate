@@ -11,6 +11,7 @@ R = Path(__file__).resolve().parents[1]
 H = R / 'hardware/shield-compact'
 BOARD_ID = 4
 MARGIN_MV = 15
+PULLDOWN_OHMS = (30000, 45000, 60000)
 
 # ESP32-S3-WROOM-1 datasheet pin table, written out literally rather than taken from the generator.
 WROOM1_GPIO = {4: 4, 5: 5, 6: 6, 7: 7, 8: 15, 9: 16, 10: 17, 11: 18, 12: 8, 13: 19, 14: 20, 15: 3, 16: 46,
@@ -72,12 +73,24 @@ def main():
     board_id = BoardId()
     low, high = board_id.window(BOARD_ID)
     (top, top_tol), (bottom, bottom_tol) = ohms(parts['R_ID_TOP']['value']), ohms(parts['R_ID_LOW']['value'])
-    readings = [1000 * v * b / (t + b) for v, t, b in itertools.product(
-        [3.3 * .95, 3.3 * 1.05], [top * (1 - top_tol), top * (1 + top_tol)], [bottom * (1 - bottom_tol), bottom * (1 + bottom_tol)])]
-    assert all(board_id(mv) == BOARD_ID for mv in readings), ('divider reads as', sorted({board_id(mv) for mv in readings}))
-    assert low + MARGIN_MV < min(readings) and max(readings) < high - MARGIN_MV, (low, high, min(readings), max(readings))
-    print(f'PASS compact firmware profile: {len(wanted)} GPIO match GM_PRO_REV_11, divider '
-          f'{min(readings):.0f}-{max(readings):.0f} mV reads as ID={BOARD_ID} (window {low}-{high} mV)')
+    corners = list(itertools.product([3.3 * .95, 3.3 * 1.05], [top * (1 - top_tol), top * (1 + top_tol)],
+                                     [bottom * (1 - bottom_tol), bottom * (1 + bottom_tol)]))
+    unloaded = [1000 * v * b / (t + b) for v, t, b in corners]
+    # detectBoard() sets INPUT_PULLDOWN before the read. If the pull stays on during the ADC sample, it sits in
+    # parallel with the low resistor; 30-60 kOhm are stress values, as for carrier/shield, not datasheet limits.
+    pulldown = [1000 * v * e / (t + e) for (v, t, b), pull in itertools.product(corners, PULLDOWN_OHMS)
+                for e in [1 / (1 / b + 1 / pull)]]
+    for name, values in (('unloaded', unloaded), ('INPUT_PULLDOWN', pulldown)):
+        ids = sorted({board_id(mv) for mv in values})
+        assert ids == [BOARD_ID], (name, 'divider reads as', ids, min(values), max(values))
+    assert low + MARGIN_MV < min(unloaded) and max(unloaded) < high - MARGIN_MV, (low, high, min(unloaded), max(unloaded))
+    pull_margin = min(min(pulldown) - low, high - max(pulldown))
+    print(f'PASS compact firmware profile: {len(wanted)} GPIO match GM_PRO_REV_11, divider reads as ID={BOARD_ID} '
+          f'(window {low}-{high} mV): {min(unloaded):.0f}-{max(unloaded):.0f} mV, '
+          f'with INPUT_PULLDOWN {min(pulldown):.0f}-{max(pulldown):.0f} mV')
+    if pull_margin < MARGIN_MV:
+        print(f'WARNING compact board ID: with INPUT_PULLDOWN 30-60 kOhm the margin to the ID={BOARD_ID} window is '
+              f'{pull_margin:.1f} mV, below {MARGIN_MV} mV. See docs/compact-shield.md, board ID.')
 
 
 if __name__ == '__main__':
