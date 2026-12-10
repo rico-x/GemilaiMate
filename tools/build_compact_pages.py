@@ -93,7 +93,8 @@ def orient(c):
 
 def img(name, alt, folder=None):
     data = base64.b64encode(((folder or PV) / name).read_bytes()).decode()
-    return f'<img alt="{esc(alt)}" loading="lazy" src="data:image/png;base64,{data}">'
+    mime = "image/webp" if name.endswith(".webp") else "image/png"
+    return f'<img alt="{esc(alt)}" loading="lazy" src="data:{mime};base64,{data}">'
 
 
 def fnum(x):
@@ -302,32 +303,76 @@ def overview(D):
         '(нагрев) не устанавливается.</figcaption></figure>'
         f'<figure>{img("assembled-top.png", "Compact, вид сверху")}<figcaption>Вид сверху: часть SMD уходит под модули, '
         'поэтому SMD паяются до гнёзд.</figcaption></figure></div></section>')
-    shots = ENC / "renders"
+    web = ENC / "renders" / "web"
+    enc_url = f"{BLOB}hardware/shield-compact/enclosure/"
+
+    def gallery(items, cls="grid3"):
+        return (f'<div class="{cls}">' + "".join(
+            f'<figure>{img(name + ".webp", alt, web)}<figcaption><b>{esc(alt)}.</b> {esc(text)}</figcaption></figure>'
+            for name, alt, text in items) + "</div>")
+
     enclosure = (
         '<section class="sheet" id="enclosure"><h2>Корпус для печати</h2><p>Основание и крышка из PETG, 83×68 мм, '
-        'с ушами 105 мм. Плата стоит модулями вниз на стойках 20 мм (высота корпуса 30,6 мм) или 15 мм в низком '
-        'варианте (25,6 мм). Разъёмы JST выходят через проёмы крышки, напротив RST и BOOT в дне есть направляющие '
-        'под пин. USB-C и кабель термопары выходят через окна в задней стенке; клеммник MAX31855 перепаян под модуль. '
-        'Антенна WROOM-1 проходит через прорезь в стенке; для WROOM-1U есть вариант без прорези. Посадка проверена по '
-        'номинальным габаритам деталей, корпус ещё не печатался.</p><ul class="links">'
-        f'<li><a class="primary" href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-base.stl">Основание 20 мм</a></li>'
-        f'<li><a class="primary" href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-lid.stl">Крышка 20 мм</a></li>'
-        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-15mm-base.stl">Основание 15 мм</a></li>'
-        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-15mm-lid.stl">Крышка 15 мм</a></li>'
-        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-none-base.stl">Основание WROOM-1U</a></li>'
-        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-none-lid.stl">Крышка WROOM-1U</a></li>'
+        'с монтажными ушами 105 мм. Плата стоит модулями вниз на стойках 20 мм (высота корпуса 30,6 мм) или 15 мм '
+        'в низком варианте (25,6 мм). Разъёмы JST выходят через проёмы крышки с подписями, напротив RST и BOOT в дне '
+        'есть направляющие под пин. USB-C и кабель термопары выходят через окна в задней стенке; клеммник MAX31855 '
+        'перепаян под модуль. Антенна WROOM-1 проходит через прорезь в стенке. Для WROOM-1U есть основание без '
+        'прорези, для управления нагревом — крышка с проёмом J10. Посадка проверена по номинальным габаритам '
+        'деталей, корпус ещё не печатался.</p><ul class="links">'
+        f'<li><a class="primary" href="{enc_url}compact-enclosure-base.stl">Основание 20 мм</a></li>'
+        f'<li><a class="primary" href="{enc_url}compact-enclosure-lid.stl">Крышка</a></li>'
+        f'<li><a href="{enc_url}compact-enclosure-15mm-base.stl">Основание 15 мм</a></li>'
+        f'<li><a href="{enc_url}compact-enclosure-15mm-lid.stl">Крышка 15 мм</a></li>'
+        f'<li><a href="{enc_url}compact-enclosure-j10-lid.stl">Крышка с J10</a></li>'
+        f'<li><a href="{enc_url}compact-enclosure-none-base.stl">Основание WROOM-1U</a></li>'
+        f'<li><a href="{enc_url}compact-enclosure-none-lid.stl">Крышка WROOM-1U</a></li>'
         f'<li><a href="{RAW}hardware/shield-compact/enclosure/compact-enclosure.step">STEP 20 мм</a></li>'
         f'<li><a href="{RAW}hardware/shield-compact/enclosure/compact-enclosure-15mm.step">STEP 15 мм</a></li>'
-        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/README.md">Печать, крепление и сборка</a></li>'
-        f'<li><a href="{TREE}hardware/shield-compact/enclosure/renders">Все рендеры</a></li></ul><div class="grid2">'
-        f'<figure>{img("assembly-front.png", "Корпус в сборе, сторона антенны", shots)}<figcaption>В сборе: разъёмы в '
-        'проёмах крышки, антенна WROOM-1 выходит через прорезь, уши под винты M3/M4 или стяжки.</figcaption></figure>'
-        f'<figure>{img("exploded.png", "Корпус в разнесённом виде", shots)}<figcaption>Разнесённый вид: плата '
-        'модулями вниз на четырёх стойках, крышка прижимает её винтами M2×12.</figcaption></figure>'
-        f'<figure>{img("assembly-front.png", "Низкий вариант корпуса", shots / "15mm")}<figcaption>Низкий вариант: '
-        'стойки 15 мм, корпус на 5 мм ниже, под модулями в дне карман 1 мм.</figcaption></figure>'
-        f'<figure>{img("base-bottom.png", "Дно корпуса", shots)}<figcaption>Дно: отверстия к RST и BOOT с фаской '
-        'под пин и подписи, читаемые снизу.</figcaption></figure></div></section>')
+        f'<li><a href="{enc_url}README.md">Печать, крепление и сборка</a></li></ul>'
+        '<p class="note">STL открываются на GitHub в 3D-просмотрщике, там же кнопка скачивания. Крышка в STL уже '
+        'перевёрнута для печати лицом на стол; крышки 20 и 15 мм одинаковые.</p>'
+        '<h3>Стойки 20 мм</h3>' + gallery([
+            ("assembly-front", "В сборе", "Разъёмы в проёмах крышки, антенна WROOM-1 выходит через прорезь, по два уха "
+             "с каждой стороны под винты M3/M4 или стяжки."),
+            ("assembly-back", "В сборе, задняя стенка", "Окно USB-C и паз кабеля термопары, сверху его закрывает "
+             "язык крышки."),
+            ("assembly-bottom", "В сборе, снизу", "Дно плоское: подходит для VHB-ленты, отверстия кнопок не закрывать."),
+            ("exploded", "Разнесённый вид", "Плата модулями вниз на четырёх стойках, крышка прижимает её четырьмя "
+             "винтами M2×12. Плата и модули — номинальные габариты."),
+            ("base-front", "Основание, сторона антенны", "Прорезь антенны открыта до верха, стойки у стенок связаны "
+             "с ними рёбрами, трубки-направляющие кнопок."),
+            ("base-back", "Основание, задняя стенка", "Окно 13×7,5 мм под литой штекер USB-C и паз 6 мм для термопары."),
+            ("base-top", "Основание сверху", "На дне выпуклые реквизиты проекта, у стоек пилотные отверстия под M2."),
+            ("base-bottom", "Основание снизу", "Отверстия к RST и BOOT с фаской под пин Ø ≤ 2,5 мм, подписи читаются "
+             "снизу. Пазы ушей 4,4×8 мм."),
+            ("lid-top", "Крышка сверху", "Проёмы разъёмов с зазором 0,5 мм на сторону и утопленные подписи цепей."),
+            ("lid-front", "Крышка в изометрии", "Головки винтов M2 уходят в крышку вровень."),
+            ("lid-inside", "Крышка изнутри", "Так она печатается: губа по периметру, бобышки прижима платы, языки "
+             "пазов антенны и термопары."),
+        ]) +
+        '<h3>Низкий вариант, стойки 15 мм</h3><p class="note">Корпус на 5 мм ниже. Модули подходят к дну на 1,2 мм, '
+        'поэтому под ними в дне карман глубиной 1 мм, а реквизиты утоплены. Годится, если модули с выводами и винтами '
+        'выступают от платы не больше чем на ~15,5 мм.</p>' + gallery([
+            ("15mm-assembly-front", "В сборе", "Та же крышка, основание ниже на 5 мм."),
+            ("15mm-assembly-back", "В сборе, задняя стенка", "Паз термопары ниже: кабель выходит на высоте 10 мм."),
+            ("15mm-exploded", "Разнесённый вид", "Плата на стойках 15 мм."),
+            ("15mm-base-top", "Основание сверху", "Карман под модулями и утопленные реквизиты."),
+            ("15mm-base-front", "Основание, сторона антенны", "Прорезь антенны и короткие стойки."),
+            ("15mm-base-bottom", "Основание снизу", "Отверстия RST и BOOT, уши такие же."),
+        ]) +
+        '<h3>Крышка с J10 и основание для WROOM-1U</h3><p class="note">Крышка с J10 — для платы с распаянным J10 '
+        '(JST PH, 3 контакта, управление нагревом): ещё один проём с подписью HEAT, остальное как у основной крышки, '
+        'подходит к обоим основаниям. Основание для WROOM-1U — для модуля с внешней антенной на u.FL: стенка без '
+        'прорези.</p>' + gallery([
+            ("lid-top-j10", "Крышка с J10", "Проём HEAT рядом с TOF; подпись VALVE сдвинута в угол своего проёма."),
+            ("assembly-front-j10", "В сборе с J10", "Разъём J10 в новом проёме."),
+            ("assembly-front-none", "Основание для WROOM-1U", "Стенка цельная, крышка без языка над антенной."),
+        ]) +
+        '<h3>Сечения</h3>' + gallery([
+            ("sections", "Стойки 20 мм", "Окно USB-C и прорезь антенны, направляющая кнопки RST, клеммник термопары "
+             "под модулем и язык крышки в пазу."),
+            ("15mm-sections", "Стойки 15 мм", "То же для низкого варианта: модули над карманом в дне."),
+        ], "grid2") + '</section>')
     marks = (
         '<section class="sheet"><h2>Сборочные виды</h2><p>Экспорт F.Fab/B.Fab и шелкографии из текущей PCB: все позиционные '
         'обозначения, вывод 1 и полярность. Для пайки удобнее печать 1:1 из PDF.</p><div class="grid2">'

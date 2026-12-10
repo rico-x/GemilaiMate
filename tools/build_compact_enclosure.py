@@ -17,6 +17,8 @@ import argparse
 import json
 import math
 import re
+import shutil
+import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -72,7 +74,7 @@ FLOOR_TEXT_AT, FLOOR_TEXT_W = (38.0, 24.0), 50.0   # clear of posts, button tube
 TITLE = [("GemilaiMate", 6.5, (24.0, 21.0)), ("COMPACT 0.3.1", 3.6, (24.0, 13.0))]  # lid top, over WROOM
 LABELS = {  # lid labels, the names from the back silkscreen
     "J4": "5V", "J5": "DISP", "J6": "BAR", "J7": "BTN", "J8": "PUMP", "J9": "VALVE", "J11": "ALT",
-    "J12": "TOF", "J13": "ALBA", "J14": "RGBW", "J15": "LIGHT",
+    "J12": "TOF", "J13": "ALBA", "J14": "RGBW", "J15": "LIGHT", "J10": "HEAT",
 }
 FLOOR_TEXT = [
     ("GemilaiMate COMPACT 0.3.1", 4.2),
@@ -292,11 +294,15 @@ class Layout:
     tc: tuple = ()                                    # thermocouple terminal (x0, y0, x1, y1, zbottom, ztop)
     tc_hole_z: float = 0.0                            # thermocouple cable height at the back wall
     standoff: float = STANDOFF
+    populate: tuple = ()                              # DNP parts fitted anyway, e.g. J10 for heater control
     pocket: tuple | None = None                       # floor pocket under the modules (x0, y0, x1, y1, depth)
     antenna: str = ANTENNA
     antenna_slot: tuple | None = None                 # (x0, x1, z0) of the slot in the wall at the PCB's y = 0
     module: tuple = ()                                # WROOM outline on the board (x0, y0, x1, y1) and height
     text_keep_out: list = field(default_factory=list)
+
+    def fitted(self, f) -> bool:
+        return not f.dnp or f.ref in self.populate
 
     def __post_init__(self):
         self.z_f = self.z_floor + self.standoff
@@ -319,7 +325,7 @@ class Layout:
         for f in self.fps.values():
             if f.ref.startswith("H"):
                 self.holes.append((f.ref, f.x, f.y))
-            elif f.side == "B" and f.ref.startswith("J") and not f.dnp and "through_hole" in f.attrs:
+            elif f.side == "B" and f.ref.startswith("J") and self.fitted(f) and "through_hole" in f.attrs:
                 ztop = model_boxes(f.model)[1][1]
                 self.connectors.append((f.ref, *f.box_to_board(*f.body()), ztop))
             elif f.ref.startswith("SW"):
@@ -337,7 +343,7 @@ class Layout:
         lowest, outline = self.z_f, None
         for f in self.fps.values():
             boxes, _ = module_parts(f)
-            if f.side != "F" or f.dnp or not boxes or not is_module(boxes):
+            if f.side != "F" or not self.fitted(f) or not boxes or not is_module(boxes):
                 continue
             for b in boxes:
                 x0, y0, x1, y1 = f.box_to_board(*b[:4])
@@ -477,7 +483,8 @@ def place_labels(L: Layout, extra_keep_out=()):
     ox0, oy0, ox1, oy1 = L.outer
     area = sbox(ox0 + 2.0, oy0 + 2.0, ox1 - 2.0, oy1 - 2.0)
     placed = []
-    for ref, x0, y0, x1, y1, _ in sorted(L.connectors):
+    # extra fitted parts (J10) go last, so every other label stays where the standard lid has it
+    for ref, x0, y0, x1, y1, _ in sorted(L.connectors, key=lambda c: (c[0] in L.populate, c[0])):
         txt = LABELS.get(ref, ref)
         sk = text_sketch(txt, size)
         bb = sk.bounding_box()
@@ -547,7 +554,7 @@ def board_assembly(L: Layout) -> list[tuple[str, Part]]:
         pcb -= cyl(x, y, L.z_f - 1, L.z_b + 1, 2.2)
     parts.append(("PCB", pcb))
     for f in L.fps.values():
-        if not f.model or f.dnp:
+        if not f.model or not L.fitted(f):
             continue
         boxes, zr = model_boxes(f.model)
         if boxes is not None:
@@ -721,6 +728,19 @@ def render_sections(L: Layout, base_stl: Path, lid_stl: Path, assembly, png: Pat
     plt.close(fig)
 
 
+def export_web(renders: Path, width: int = 1000):
+    """Light WebP copies of every render for the site, which embeds its images: renders/web/<folder>-<name>.webp."""
+    from PIL import Image
+    web = renders / "web"
+    web.mkdir(exist_ok=True)
+    for png in sorted(renders.rglob("*.png")):
+        rel = png.relative_to(renders)
+        img = Image.open(png).convert("RGB")
+        if img.width > width:
+            img = img.resize((width, round(img.height * width / img.width)), Image.LANCZOS)
+        img.save(web / ("-".join(rel.with_suffix("").parts) + ".webp"), quality=80, method=6)
+
+
 # ---------------------------------------------------------------- main
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -730,24 +750,29 @@ def main():
                     help="WROOM-1 antenna through a wall slot, inside a longer case, or none for WROOM-1U")
     ap.add_argument("--standoff", type=float, default=STANDOFF,
                     help="floor to the module face of the PCB, mm; 15 is the low variant")
+    ap.add_argument("--j10", action="store_true",
+                    help="lid only, with an opening for J10 (heater control, DNP by default); the base is unchanged")
     args = ap.parse_args()
 
     thickness, outline, fps = load_board()
-    L = Layout(thickness, outline, fps, antenna=args.antenna, standoff=args.standoff)
+    L = Layout(thickness, outline, fps, antenna=args.antenna, standoff=args.standoff,
+               populate=("J10",) if args.j10 else ())
     suffix = ("" if args.antenna == "slot" else f"-{args.antenna}") + \
-             ("" if args.standoff == STANDOFF else f"-{args.standoff:g}mm")
+             ("" if args.standoff == STANDOFF else f"-{args.standoff:g}mm") + ("-j10" if args.j10 else "")
     base, lid = build_base(L), build_lid(L)
     for name, part in (("base", base), ("lid", lid)):
         if not part.is_valid:
             raise SystemExit(f"{name}: invalid solid")
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    base_stl, lid_stl = OUT_DIR / f"compact-enclosure{suffix}-base.stl", OUT_DIR / f"compact-enclosure{suffix}-lid.stl"
+    work = Path(tempfile.mkdtemp())   # the J10 variant changes only the lid: its base stays out of OUT_DIR
+    base_stl = (work if args.j10 else OUT_DIR) / f"compact-enclosure{suffix}-base.stl"
+    lid_stl = OUT_DIR / f"compact-enclosure{suffix}-lid.stl"
     export_stl(base, str(base_stl), tolerance=0.02, angular_tolerance=0.15)
     # the lid prints top face down: flip it about X and put it on the bed
     lid_print = Pos(0, 0, L.z_top) * (Rot(180, 0, 0) * lid)
     lid_print = Pos(0, L.outer[1] + L.outer[3], 0) * lid_print
     export_stl(lid_print, str(lid_stl), tolerance=0.02, angular_tolerance=0.15)
-    if args.antenna == "slot":   # about 16 MB because of the text; one per height, the antenna variants differ in one wall
+    if args.antenna == "slot" and not args.j10:   # about 16 MB because of the text; one per height, the antenna variants differ in one wall
         export_step(Compound([base, lid], label="GemilaiMate Compact enclosure"), str(OUT_DIR / f"compact-enclosure{suffix}.step"))
 
     summary = {
@@ -778,21 +803,25 @@ def main():
     print(json.dumps(summary, indent=1, ensure_ascii=False))
 
     if not args.no_previews:
-        import tempfile
         shots = OUT_DIR / "renders"
         shots.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory() as tmpd:
             lid_asm = Path(tmpd) / "lid.stl"
             export_stl(lid, str(lid_asm), tolerance=0.05, angular_tolerance=0.3)
-            if args.antenna != "slot":   # differs from its height variant only in the antenna wall
-                render_gallery(L, base_stl, lid_asm, lid_stl, board_assembly(L), Path(tmpd), only=("assembly-front",))
-                (Path(tmpd) / "assembly-front.png").replace(shots / f"assembly-front{suffix}.png")
+            if args.antenna != "slot" or args.j10:   # differs from its height variant in one wall or the lid
+                only = ("lid-top", "assembly-front") if args.j10 else ("assembly-front",)
+                render_gallery(L, base_stl, lid_asm, lid_stl, board_assembly(L), Path(tmpd), only=only)
+                for name in only:
+                    (Path(tmpd) / f"{name}.png").replace(shots / f"{name}{suffix}.png")
             else:   # a full set per height, the low variant in its own folder
                 if suffix:
                     shots = shots / suffix.lstrip("-")
                     shots.mkdir(exist_ok=True)
                 render_gallery(L, base_stl, lid_asm, lid_stl, board_assembly(L), shots)
                 render_sections(L, base_stl, lid_asm, board_assembly(L), shots / "sections.png")
+        export_web(OUT_DIR / "renders")
+    shutil.rmtree(work)
+
 
 if __name__ == "__main__":
     main()

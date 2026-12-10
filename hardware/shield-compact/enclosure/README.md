@@ -9,11 +9,12 @@
 | [`compact-enclosure-base.stl`](compact-enclosure-base.stl), [`compact-enclosure-lid.stl`](compact-enclosure-lid.stl) | основание и крышка, стойки 20 мм, высота 30,6 мм |
 | [`compact-enclosure-15mm-base.stl`](compact-enclosure-15mm-base.stl), [`compact-enclosure-15mm-lid.stl`](compact-enclosure-15mm-lid.stl) | низкий вариант: стойки 15 мм, высота 25,6 мм |
 | [`compact-enclosure-none-base.stl`](compact-enclosure-none-base.stl), [`compact-enclosure-none-lid.stl`](compact-enclosure-none-lid.stl) | стойки 20 мм под WROOM-1U (антенна на u.FL): стенка без прорези |
+| [`compact-enclosure-j10-lid.stl`](compact-enclosure-j10-lid.stl) | крышка с проёмом HEAT для распаянного J10 (управление нагревом), к обоим основаниям с прорезью |
 | [`compact-enclosure.step`](compact-enclosure.step), [`compact-enclosure-15mm.step`](compact-enclosure-15mm.step) | обе детали в сборочном положении, для доработки в CAD |
-| [`fit-report.json`](fit-report.json), [`fit-report-15mm.json`](fit-report-15mm.json), [`fit-report-none.json`](fit-report-none.json) | проверка посадки по номинальным габаритам деталей |
-| [`renders/`](renders/) | рендеры всех деталей и сечения; низкий вариант в [`renders/15mm/`](renders/15mm/) |
+| [`fit-report.json`](fit-report.json), [`fit-report-15mm.json`](fit-report-15mm.json), [`fit-report-none.json`](fit-report-none.json), [`fit-report-j10.json`](fit-report-j10.json) | проверка посадки по номинальным габаритам деталей |
+| [`renders/`](renders/) | рендеры всех деталей и сечения; низкий вариант в [`renders/15mm/`](renders/15mm/), облегчённые копии для сайта в `renders/web/` |
 
-Основание печатается как лежит в STL. Крышка в STL уже перевёрнута лицом на стол.
+Основание печатается как лежит в STL. Крышка в STL уже перевёрнута лицом на стол. Крышки 20 и 15 мм совпадают по геометрии, поэтому крышка с J10 подходит к обоим основаниям.
 
 ## Размеры
 
@@ -96,6 +97,15 @@ PETG размягчается около 75–80 °C, поэтому корпу�
 
 ![Сечения: USB и антенна, направляющая RST, паз термопары](renders/sections.png)
 
+## Крышка с J10
+
+J10 (JST PH, 3 контакта, управление нагревом) по умолчанию не устанавливается. Для платы с распаянным J10 в крышке нужен ещё один проём с подписью HEAT, остальное как у основной крышки. Подпись VALVE на этой крышке сдвинута в угол своего проёма.
+
+| | |
+|---|---|
+| ![Крышка с J10 сверху](renders/lid-top-j10.png) | ![В сборе с J10](renders/assembly-front-j10.png) |
+| Крышка с проёмом HEAT | В сборе с J10 |
+
 ## Рендеры: стойки 15 мм
 
 | | |
@@ -133,11 +143,16 @@ python3 -m venv .venv && .venv/bin/pip install build123d shapely "trimesh[easy]"
 .venv/bin/python tools/build_compact_enclosure.py --antenna none
 ```
 
+```bash
+.venv/bin/python tools/build_compact_enclosure.py --j10
+```
+
 Ключи:
 
 - `--standoff` — высота стоек, мм;
 - `--antenna slot` — прорезь, по умолчанию;
 - `--antenna inside` — антенна внутри удлинённого корпуса;
 - `--antenna none` — для WROOM-1U;
+- `--j10` — только крышка с проёмом J10, основание не меняется;
 - `--no-check` пропускает проверку посадки;
 - `--no-previews` — без рендеров.
