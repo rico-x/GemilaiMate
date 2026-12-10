@@ -12,6 +12,7 @@ R = Path(__file__).resolve().parents[1]
 H = R / "hardware/shield-compact"
 M = H / "manufacturing"
 PV = H / "previews"
+ENC = H / "enclosure"
 GH = "https://github.com/Rico-X/GemilaiMate"
 BLOB, TREE, RAW = GH + "/blob/main/", GH + "/tree/main/", GH + "/raw/main/"
 PAGES = "https://rico-x.github.io/GemilaiMate/"
@@ -90,8 +91,8 @@ def orient(c):
     return "любая"
 
 
-def img(name, alt):
-    data = base64.b64encode((PV / name).read_bytes()).decode()
+def img(name, alt, folder=None):
+    data = base64.b64encode(((folder or PV) / name).read_bytes()).decode()
     return f'<img alt="{esc(alt)}" loading="lazy" src="data:image/png;base64,{data}">'
 
 
@@ -221,6 +222,7 @@ def landing(D):
                   "GaggiMate Pro PCB Rev 1.1, ID=4.",
              links=[("compact.html", "Обзор и распиновка", True), ("compact-wiring.html", "Подключение и 3D", False),
                     ("compact-purchase.html", "Закупка", False), ("compact-assembly.html", "Пошаговый монтаж", False),
+                    ("compact.html#enclosure", "Корпус для печати", False),
                     (BLOB + "docs/compact-bench-2026-12-07.md", "Протокол испытаний Compact", False)]),
     ]
     cards_html = "".join(
@@ -290,7 +292,8 @@ def overview(D):
              f'<li><a href="{TREE}hardware/shield-compact">KiCad-проект</a></li>'
              f'<li><a href="{BLOB}docs/compact-shield.md">Описание и ограничения</a></li>'
              f'<li><a href="{BLOB}docs/compact-bench-2026-12-04.md">Стенд и ремонт OE</a></li>'
-             f'<li><a href="{BLOB}docs/compact-right-angle-connectors.md">Угловые JST</a></li></ul>')
+             f'<li><a href="{BLOB}docs/compact-right-angle-connectors.md">Угловые JST</a></li>'
+             '<li><a href="#enclosure">Корпус для печати</a></li></ul>')
     renders = (
         '<section class="sheet"><h2>Рендеры</h2><div class="grid2">'
         f'<figure>{img("assembled-front.png", "Compact в сборе, вид спереди")}<figcaption>Сборка: WROOM, SMD и три модуля в '
@@ -299,6 +302,32 @@ def overview(D):
         '(нагрев) не устанавливается.</figcaption></figure>'
         f'<figure>{img("assembled-top.png", "Compact, вид сверху")}<figcaption>Вид сверху: часть SMD уходит под модули, '
         'поэтому SMD паяются до гнёзд.</figcaption></figure></div></section>')
+    shots = ENC / "renders"
+    enclosure = (
+        '<section class="sheet" id="enclosure"><h2>Корпус для печати</h2><p>Основание и крышка из PETG, 83×68 мм, '
+        'с ушами 105 мм. Плата стоит модулями вниз на стойках 20 мм (высота корпуса 30,6 мм) или 15 мм в низком '
+        'варианте (25,6 мм). Разъёмы JST выходят через проёмы крышки, напротив RST и BOOT в дне есть направляющие '
+        'под пин. USB-C и кабель термопары выходят через окна в задней стенке; клеммник MAX31855 перепаян под модуль. '
+        'Антенна WROOM-1 проходит через прорезь в стенке; для WROOM-1U есть вариант без прорези. Посадка проверена по '
+        'номинальным габаритам деталей, корпус ещё не печатался.</p><ul class="links">'
+        f'<li><a class="primary" href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-base.stl">Основание 20 мм</a></li>'
+        f'<li><a class="primary" href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-lid.stl">Крышка 20 мм</a></li>'
+        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-15mm-base.stl">Основание 15 мм</a></li>'
+        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-15mm-lid.stl">Крышка 15 мм</a></li>'
+        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-none-base.stl">Основание WROOM-1U</a></li>'
+        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/compact-enclosure-none-lid.stl">Крышка WROOM-1U</a></li>'
+        f'<li><a href="{RAW}hardware/shield-compact/enclosure/compact-enclosure.step">STEP 20 мм</a></li>'
+        f'<li><a href="{RAW}hardware/shield-compact/enclosure/compact-enclosure-15mm.step">STEP 15 мм</a></li>'
+        f'<li><a href="{BLOB}hardware/shield-compact/enclosure/README.md">Печать, крепление и сборка</a></li>'
+        f'<li><a href="{TREE}hardware/shield-compact/enclosure/renders">Все рендеры</a></li></ul><div class="grid2">'
+        f'<figure>{img("assembly-front.png", "Корпус в сборе, сторона антенны", shots)}<figcaption>В сборе: разъёмы в '
+        'проёмах крышки, антенна WROOM-1 выходит через прорезь, уши под винты M3/M4 или стяжки.</figcaption></figure>'
+        f'<figure>{img("exploded.png", "Корпус в разнесённом виде", shots)}<figcaption>Разнесённый вид: плата '
+        'модулями вниз на четырёх стойках, крышка прижимает её винтами M2×12.</figcaption></figure>'
+        f'<figure>{img("assembly-front.png", "Низкий вариант корпуса", shots / "15mm")}<figcaption>Низкий вариант: '
+        'стойки 15 мм, корпус на 5 мм ниже, под модулями в дне карман 1 мм.</figcaption></figure>'
+        f'<figure>{img("base-bottom.png", "Дно корпуса", shots)}<figcaption>Дно: отверстия к RST и BOOT с фаской '
+        'под пин и подписи, читаемые снизу.</figcaption></figure></div></section>')
     marks = (
         '<section class="sheet"><h2>Сборочные виды</h2><p>Экспорт F.Fab/B.Fab и шелкографии из текущей PCB: все позиционные '
         'обозначения, вывод 1 и полярность. Для пайки удобнее печать 1:1 из PDF.</p><div class="grid2">'
@@ -326,7 +355,7 @@ def overview(D):
             '500 отсчётов/с без ошибок и пропусков. Холодные пуски и J8/J9 проверены на стенде. '
             'Подключение помпы и клапана отложено до устранения повторного включения J8/J9 после сброса. '
             f'<a href="{BLOB}docs/compact-bench-2026-12-07.md">Результаты испытаний и критерий приёмки</a>.</p>'
-            + renders + marks + pins)
+            + renders + enclosure + marks + pins)
     return page(D, title=f"GemilaiMate Compact {D['rev']}", desc="Compact Shield GemilaiMate: рендеры, сборочные виды, "
                 "распиновка разъёмов и ссылки на производственные файлы.",
                 h1=f"Compact Shield {D['rev']}", current="compact.html", stamp=STAMP, meta=meta(D),

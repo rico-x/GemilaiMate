@@ -66,12 +66,20 @@
 - [Закупка с расчётом количества](https://rico-x.github.io/GemilaiMate/compact-purchase.html) ([файл](docs/compact-purchase.html)) и [что докупить к прежнему комплекту](docs/compact-purchase-delta.md).
 - [Пошаговый монтаж с картами позиций](https://rico-x.github.io/GemilaiMate/compact-assembly.html) ([текстовая версия](docs/compact-assembly.md)).
 - [Угловые THT-вилки для штатных жгутов JST PH/XH](docs/compact-right-angle-connectors.md).
+- [Корпус для печати из PETG](hardware/shield-compact/enclosure/). Плата стоит модулями вниз, разъёмы выходят через крышку. Корпус ещё не печатался.
+  - Стойки 20 мм, высота 30,6 мм: [основание STL](hardware/shield-compact/enclosure/compact-enclosure-base.stl), [крышка STL](hardware/shield-compact/enclosure/compact-enclosure-lid.stl), [STEP](hardware/shield-compact/enclosure/compact-enclosure.step), [рендеры](hardware/shield-compact/enclosure/README.md#рендеры-стойки-20-мм).
+  - Низкий, стойки 15 мм, высота 25,6 мм: [основание STL](hardware/shield-compact/enclosure/compact-enclosure-15mm-base.stl), [крышка STL](hardware/shield-compact/enclosure/compact-enclosure-15mm-lid.stl), [STEP](hardware/shield-compact/enclosure/compact-enclosure-15mm.step), [рендеры](hardware/shield-compact/enclosure/README.md#рендеры-стойки-15-мм).
+  - Под WROOM-1U, стойки 20 мм: [основание](hardware/shield-compact/enclosure/compact-enclosure-none-base.stl), [крышка](hardware/shield-compact/enclosure/compact-enclosure-none-lid.stl).
 - [Описание, допуски, питание, GPIO и приёмка](docs/compact-shield.md), [требования](docs/plans/compact-shield.md), [размеры компонентов](docs/component-dimensions.md).
 - KiCad: [`hardware/shield-compact/gemilaimate-compact.kicad_pro`](hardware/shield-compact/gemilaimate-compact.kicad_pro). Производство: [Gerber ZIP, BOM, CPL, жгуты](hardware/shield-compact/manufacturing/). Печать 1:1: [сверху](hardware/shield-compact/previews/assembly-1to1.pdf), [снизу](hardware/shield-compact/previews/assembly-bottom-1to1.pdf).
 
 Контроллер — официальный GaggiMate v1.10.0 с профилем Pro PCB Rev 1.1 (проверен на стенде), дисплей — из [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware). Самые трудные места ручной сборки — центральная земля WROOM и USB-C с шагом 0,5 мм. Реальные модули-клоны не замерены: до заказа приложить их к печати 1:1.
 
 ![Compact: номинальная компоновка](hardware/shield-compact/previews/assembled-front.png)
+
+| Корпус в сборе, 20 мм | Разнесённый вид | Низкий вариант, 15 мм |
+|---|---|---|
+| ![Корпус Compact в сборе](hardware/shield-compact/enclosure/renders/assembly-front.png) | ![Корпус Compact в разнесённом виде](hardware/shield-compact/enclosure/renders/exploded.png) | ![Низкий корпус Compact](hardware/shield-compact/enclosure/renders/15mm/assembly-front.png) |
 
 ## Начать здесь
 
@@ -87,7 +95,7 @@
 |---|---|
 | `hardware/carrier/` | Carrier v0.1 90×46 с жгутами; исходная плата без изменений |
 | `hardware/shield/` | Shield v0.2.4 90×75 с модульными гнёздами; отдельные KiCad, Gerber/BOM, SVG 1:1 |
-| `hardware/shield-compact/` | Compact 0.3.1: KiCad, схема, проверки, рендеры и опытный производственный комплект; N16R8, без DevKit |
+| `hardware/shield-compact/` | Compact 0.3.1: KiCad, схема, проверки, рендеры, опытный производственный комплект и печатный корпус; N16R8, без DevKit |
 | `tools/` | Генераторы страниц, экспорт и проверки аппаратных файлов, сверка с профилями GaggiMate |
 | `docs/` | Документация текущей версии и страницы GitHub Pages |
 

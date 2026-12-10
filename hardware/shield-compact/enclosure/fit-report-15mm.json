@@ -1,0 +1,132 @@
+{
+ "outer_mm": [
+  83.2,
+  68.2,
+  25.6
+ ],
+ "with_ears_mm": [
+  105.2,
+  68.2
+ ],
+ "ear_slot_centres": [
+  [
+   -9.6,
+   85.6
+  ],
+  [
+   8.4,
+   52.6
+  ]
+ ],
+ "pcb_faces_z": [
+  18.0,
+  19.6
+ ],
+ "floor_wall_lid": [
+  3.0,
+  3.0,
+  3.0
+ ],
+ "base_volume_cm3": 35.8,
+ "lid_volume_cm3": 16.1,
+ "connector_openings": [
+  "J11",
+  "J12",
+  "J13",
+  "J14",
+  "J15",
+  "J4",
+  "J5",
+  "J6",
+  "J7",
+  "J8",
+  "J9"
+ ],
+ "buttons": [
+  "SW1",
+  "SW2"
+ ],
+ "usb_centre_xz": [
+  8.47,
+  16.37
+ ],
+ "standoff_mm": 15.0,
+ "thermocouple_terminal": [
+  45.65,
+  37.8,
+  56.65,
+  44.8,
+  6.96,
+  12.96
+ ],
+ "thermocouple_terminal_mount": "under",
+ "thermocouple_cable_z": 9.96,
+ "modules_lowest_z": 3.16,
+ "floor_pocket": [
+  20.22,
+  3.09,
+  63.31,
+  51.97,
+  1.0
+ ],
+ "antenna": "slot",
+ "antenna_slot_x0_x1_zbottom": [
+  6.4,
+  25.6,
+  14.3
+ ],
+ "fit": {
+  "collisions": [],
+  "closest": {
+   "base": [
+    [
+     0.6,
+     "U1#0"
+    ],
+    [
+     1.13,
+     "C3#0"
+    ],
+    [
+     1.16,
+     "J19#15"
+    ],
+    [
+     1.16,
+     "J2#13"
+    ],
+    [
+     1.16,
+     "J3#10"
+    ]
+   ],
+   "lid": [
+    [
+     0.46,
+     "J11#0"
+    ],
+    [
+     0.46,
+     "J12#0"
+    ],
+    [
+     0.46,
+     "J13#0"
+    ],
+    [
+     0.46,
+     "J14#0"
+    ],
+    [
+     0.46,
+     "J15#0"
+    ]
+   ]
+  },
+  "pcb_overlap_mm3": {
+   "base": 0,
+   "lid": 0
+  },
+  "base_lid_overlap_mm3": 0
+ }
+}
