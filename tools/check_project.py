@@ -21,6 +21,7 @@ subprocess.run([sys.executable,str(H/'scripts/verify_netlist.py'),'--check'],che
 subprocess.run([sys.executable,str(R/'tools/build_wiring_page.py'),'--check'],check=True,stdout=subprocess.DEVNULL)
 subprocess.run([sys.executable,str(R/'tools/build_compact_pages.py'),'--check'],check=True,stdout=subprocess.DEVNULL)
 subprocess.run([sys.executable,str(R/'tools/build_ntc_tap_svg.py'),'--check'],check=True,stdout=subprocess.DEVNULL)
+subprocess.run([sys.executable,str(R/'tools/build_ntc_tap_perfboard_svg.py'),'--check'],check=True,stdout=subprocess.DEVNULL)
 subprocess.run([sys.executable,str(R/'tools/check_shield.py')],check=True)
 subprocess.run([sys.executable,str(R/'tools/check_compact_shield.py')],check=True)
 subprocess.run([sys.executable,str(R/'tools/check_compact_firmware.py')],check=True)
