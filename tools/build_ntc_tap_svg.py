@@ -59,7 +59,8 @@ def resistor(x, y, label, w=34):
 # ---------------------------------------------------------------- frame and zones
 add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
     'aria-label="Подключение Compact к штатной плате Gemilai 3007 для PID кофе по штатному NTC: отвод NTC через '
-    'ADS1115 и изолятор I2C на J18, кнопки через PhotoMOS на J7, SSR нагрева на J10 через NPN-ключ последовательно '
+    'ADS1115 и изолятор I2C на J18, кнопки панели и ручка пара на входах A2 и A3 того же ADS1115, SSR нагрева на J10 '
+    'через NPN-ключ последовательно '
     'со штатным выходом H2, помпа и клапан пролива через переключатель Штат/GM.">')
 add('''<style>
 .t{font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
@@ -132,8 +133,8 @@ def spin(y, label, key, muted=False, stub=True):
 spin(215, 'PCB-D +5V', '5v')
 spin(235, 'PCB-D GND', 'gnd')
 spin(255, 'PCB-D RX/TX — не трогать', 'rx', muted=True, stub=False)
-spin(314, 'PCB-C.2 кнопки', 's1')
-spin(354, 'SW ручка пара', 'sw')
+spin(296, 'PCB-C.2 кнопки', 'btn')
+spin(366, 'SW ручка пара', 'sw')
 spin(446, 'NTC1 сигнал', 'ntc1')
 spin(466, 'NTC1 общий', 'ntc1g')
 spin(520, 'NTC2 термоблок', 'ntc2')
@@ -154,20 +155,24 @@ text(296, 239, 'GND', 's b')
 text(326, 219, '— питание всей платы отвода', 'tiny')
 text(326, 239, '  (на схеме — метки +5V и GND)', 'tiny')
 
-# button shapers and PhotoMOS
-for key, y, name in (('s1', 314, 'порог S1'), ('sw', 354, 'вход SW')):
-    rect(384, y - 15, 96, 30, 'blk', 3)
-    text(432, y - 2, name, 's b', 'middle')
-    text(432, y + 10, 'драйвер LED', 'tiny', 'middle')
-    line([SP[key], (384, y)], 'wst')
-    line([(480, y - 6), (532, y - 6)], 'wst')
-    line([(480, y + 6), (532, y + 6)], 'wst')
-    rect(532, y - 15, 56, 30, 'blk', 3)
-    text(560, y - 2, 'AQY212EH', 'tiny b', 'middle')
-    text(536, y + 9, '1 2', 'tiny')
-    text(584, y + 9, '3 4', 'tiny', 'end')
-text(290, 286, 'Отводы S1 и SW — высокоомные,', 'tiny')
-text(290, 297, 'параллельно штатной цепи', 'tiny')
+# panel taps: 100 kOhm at the branch point, 10 nF at the ADC input
+def cap_to_gnd(x, y, label):
+    dot(x, y)
+    add(f'<line x1="{x}" y1="{y}" x2="{x}" y2="{y + 10}" class="gnd"/>')
+    add(f'<line x1="{x - 9}" y1="{y + 10}" x2="{x + 9}" y2="{y + 10}" class="cap"/>'
+        f'<line x1="{x - 9}" y1="{y + 16}" x2="{x + 9}" y2="{y + 16}" class="cap"/>')
+    add(f'<line x1="{x}" y1="{y + 16}" x2="{x}" y2="{y + 24}" class="gnd"/>')
+    text(x, y + 34, 'GND', 'tiny b', 'middle')
+    text(x + 13, y + 18, label, 'tiny')
+
+
+for key, y in (('btn', 296), ('sw', 366)):
+    line([SP[key], (300, y)], 'wst')
+    resistor(300, y, '100 кОм')
+    line([(334, y), (398, y)], 'wst')
+    cap_to_gnd(350, y, '10 нФ')
+text(282, 256, 'A2: Power 4,55 · S1 2,5 · S2 1,25 В', 'tiny')
+text(282, 268, 'A3: ручка открыта 0 В, закрыта 5 В', 'tiny')
 
 # NTC tap: Y-branch, RC, ADS1115
 jx = 266
@@ -186,10 +191,10 @@ text(360, 465, '100 нФ', 'tiny')
 text(296, 420, '+5V', 'tiny b red', 'end')
 resistor(300, 416, '10 кОм')
 line([(334, 416), (398, 416)], 'v5')
-rect(398, 400, 84, 128, 'blk', 3)
-text(446, 452, 'ADS1115', 's b', 'middle')
-text(446, 466, '0x48', 'tiny', 'middle')
-for y, n in ((416, 'A1'), (446, 'A0'), (486, 'VDD'), (500, 'GND'), (514, 'ADDR')):
+rect(398, 280, 84, 248, 'blk', 3)
+text(446, 380, 'ADS1115', 's b', 'middle')
+text(446, 394, '0x48', 'tiny', 'middle')
+for y, n in ((296, 'A2'), (366, 'A3'), (416, 'A1'), (446, 'A0'), (486, 'VDD'), (500, 'GND'), (514, 'ADDR')):
     text(402, y + 3.5, n, 'tiny')
 for y, n in ((496, 'SDA'), (512, 'SCL')):
     text(478, y + 3.5, n, 'tiny', 'end')
@@ -240,10 +245,10 @@ rect(x1, y1, x2 - x1, y2 - y1, 'ghost', 3)
 text(x1 + 4, y1 + 14, 'J3: MAX31855', 'tiny b')
 text(x1 + 4, y1 + 26, 'не нужен', 'tiny')
 
-USED = {'J4': '+5V', 'J5': 'дисплей', 'J6': 'давление', 'J7': 'кнопки', 'J8': 'RobotDyn',
+USED = {'J4': '+5V', 'J5': 'дисплей', 'J6': 'давление', 'J8': 'RobotDyn',
         'J9': 'SSR клапана', 'J10': 'SSR нагрева', 'J18': 'I²C отвода'}
-OFF = ['J11', 'J12', 'J13', 'J14', 'J15', 'J16', 'J17']
-LABEL = {'J4': 'left', 'J5': 'left', 'J6': 'top', 'J7': 'top', 'J8': 'top', 'J9': 'left', 'J10': 'top', 'J18': 'left'}
+OFF = ['J7', 'J11', 'J12', 'J13', 'J14', 'J15', 'J16', 'J17']
+LABEL = {'J4': 'left', 'J5': 'left', 'J6': 'top', 'J8': 'top', 'J9': 'left', 'J10': 'top', 'J18': 'left'}
 
 
 def connector(ref, used):
@@ -316,12 +321,6 @@ for yy in (466, 481, 496, 512):
     line([(626, yy), (592, yy)], 'w')
 text(640, 538, 'J18 отвод: 1 3V3 → VDD2 · 2 GND → GND2 · 4 GPIO15 → SDA2 · 5 GPIO16 → SCL2', 'tiny')
 text(640, 550, 'подтяжки SDA2/SCL2 4,7 кОм к 3V3 · J18.3, J18.6 свободны', 'tiny')
-# J7 -> PhotoMOS outputs
-x, y = c('J7')
-cable([(x, y), (x, 496), (662, 496), (662, 308)], 'lv')
-for yy, lab in ((308, 'J7.1 BREW'), (320, 'J7.3 GND'), (348, 'J7.2 STEAM'), (360, 'J7.4 GND')):
-    line([(662, yy), (588, yy)], 'w')
-    text(670, yy + 3.5, lab, 'tiny')
 # J6 -> pressure sensor
 x, y = c('J6')
 cable([(x, y), (740, y), (740, 276)], 'lv')
