@@ -82,6 +82,7 @@ add('''<style>
 .esp{fill:#5b6168;stroke:#2c3034;stroke-width:1}
 .ghost{fill:none;stroke:#7b8288;stroke-width:1.2;stroke-dasharray:5 3}
 .conn{fill:#f7f7f7;stroke:#1d2125;stroke-width:1.3}
+.back{stroke-dasharray:3 2}
 .conn-off{fill:#eef0ee;stroke:#a2a8ad;stroke-width:1}
 .pin{fill:#c9a227;stroke:#5c4a10;stroke-width:.6}
 .pin-off{fill:#c6cbcf}
@@ -104,8 +105,8 @@ add(f'<path class="zone-hot" d="M16 84 H560 V652 H1584 V1084 H16 Z"/>')
 add(f'<rect class="zone-lv" x="560" y="84" width="1024" height="568"/>')
 add('<path class="barrier" d="M560 84 V652 H1584"/>')
 text(28, 40, 'Compact 0.3.1 и штатная плата Gemilai 3007: PID кофе по штатному NTC', 'h1')
-text(28, 64, 'Прототип, не собран. Compact в масштабе 5 px/мм, вид сверху, позиции разъёмов из design.json. '
-     'Модули и узлы машины расположены условно.', 't')
+text(28, 64, 'Прототип, не собран. Compact в масштабе 5 px/мм, вид сверху, позиции разъёмов из design.json: JST J4–J15 стоят '
+     'снизу платы, показано их положение в плане. Модули и узлы машины расположены условно.', 't')
 text(28, 106, 'СТОРОНА ШТАТНОЙ ПЛАТЫ — СЧИТАТЬ ПОД СЕТЬЮ', 'zl red')
 text(576, 106, 'COMPACT · ИЗОЛИРОВАННЫЕ 5 В / 3,3 В', 'zl grn')
 text(28, 1074, '230 В · СИЛОВАЯ ЧАСТЬ · МОНТАЖ ТОЛЬКО НА ОБЕСТОЧЕННОЙ МАШИНЕ', 'zl red')
@@ -236,8 +237,8 @@ text((x1 + x2) / 2, (y1 + y2) / 2 + 4, 'TXS0102', 'tiny', 'middle', fill='#fff')
 tc = socks['J_TC']['body_rect_mm']
 x1, y1 = P(tc[0], tc[1]); x2, y2 = P(tc[2], tc[3])
 rect(x1, y1, x2 - x1, y2 - y1, 'ghost', 3)
-text(x1 + 4, y1 + 14, 'J3: MAX31855 не ставить,', 'tiny b')
-text(x1 + 4, y1 + 26, 'модуль закрывает J10', 'tiny')
+text(x1 + 4, y1 + 14, 'J3: MAX31855', 'tiny b')
+text(x1 + 4, y1 + 26, 'не нужен', 'tiny')
 
 USED = {'J4': '+5V', 'J5': 'дисплей', 'J6': 'давление', 'J7': 'кнопки', 'J8': 'RobotDyn',
         'J9': 'SSR клапана', 'J10': 'SSR нагрева', 'J18': 'I²C отвода'}
@@ -250,7 +251,8 @@ def connector(ref, used):
     xs = [p[0][0] for p in ps]; ys = [p[0][1] for p in ps]
     pad = 5
     x1, x2, y1, y2 = min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad
-    rect(x1, y1, x2 - x1, y2 - y1, 'conn' if used else 'conn-off', 1.5)
+    back = ' back' if parts[ref]['side'] == 'back' else ''
+    rect(x1, y1, x2 - x1, y2 - y1, ('conn' if used else 'conn-off') + back, 1.5)
     for (x, y), num, _ in ps:
         if num == '1':
             add(f'<rect x="{x - 2.4:.1f}" y="{y - 2.4:.1f}" width="4.8" height="4.8" class="{"pin" if used else "pin-off"}"/>')
@@ -401,7 +403,7 @@ line([(1470, 982), (1500, 982)], 'ac')
 
 # ---------------------------------------------------------------- legend
 lx, ly = 1310, 372
-rect(lx - 12, ly - 22, 282, 216, 'blk', 6)
+rect(lx - 12, ly - 22, 282, 236, 'blk', 6)
 text(lx, ly - 4, 'Обозначения', 's b')
 items = [('lv', 'жгут Compact JST PH'), ('wst', 'провод стороны штатной платы'), ('ntc', 'NTC, штатный жгут'),
          ('v5', '+5V PCB-D'), ('gnd', 'GND PCB-D'), ('ac', 'сеть 230 В: фаза и нагрузка')]
@@ -417,6 +419,9 @@ text(lx + 52, y + 4, 'граница развязки', 's')
 y += 20
 add(f'<rect x="{lx + 4}" y="{y - 7}" width="32" height="14" class="ghost"/>')
 text(lx + 52, y + 4, 'место модуля, не устанавливать', 's')
+y += 20
+add(f'<rect x="{lx + 8}" y="{y - 5}" width="24" height="10" class="conn back"/>')
+text(lx + 52, y + 4, 'разъём снизу платы, вид в плане', 's')
 y += 20
 add(f'<rect x="{lx + 8}" y="{y - 5}" width="24" height="10" class="conn-off"/>')
 text(lx + 52, y + 4, 'разъём не используется', 's')
