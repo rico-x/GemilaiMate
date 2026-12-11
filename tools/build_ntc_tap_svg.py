@@ -59,8 +59,8 @@ def resistor(x, y, label, w=34):
 # ---------------------------------------------------------------- frame and zones
 add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
     'aria-label="Подключение Compact к штатной плате Gemilai 3007 для PID кофе по штатному NTC: отвод NTC через '
-    'ADS1115 и изолятор I2C на J18, кнопки через PhotoMOS на J7, SSR нагрева на J10 последовательно со штатным '
-    'выходом H2, помпа и клапан пролива через переключатель Штат/GM.">')
+    'ADS1115 и изолятор I2C на J18, кнопки через PhotoMOS на J7, SSR нагрева на J10 через NPN-ключ последовательно '
+    'со штатным выходом H2, помпа и клапан пролива через переключатель Штат/GM.">')
 add('''<style>
 .t{font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
 .s{font:10.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
@@ -308,7 +308,7 @@ cable([(x, y), (x8, y), (x8, 594)], 'lv')
 # J10 -> heater SSR (crosses over the J8 cable)
 x, y = c('J10')
 cable([(x, y), (x, 566), (680, 566), (680, 594)], 'lv')
-text(694, 582, 'J10 нагрев: 3 IN → SSR +, 2 GND → SSR −, 1 свободен', 'tiny')
+text(694, 582, 'J10 нагрев: 1 5V → SSR +, SSR − → ключ NPN, 3 IN → ключ, 2 GND', 'tiny')
 # J18 -> isolator side 2
 x, y = c('J18')
 cable([(x, y), (x, 522), (626, 522), (626, 466)], 'lv')
@@ -345,8 +345,12 @@ def straddler(x, w, title, sub, top_pins, bottom_pins):
         text(px, 704, lab, 'tiny', 'middle')
 
 
-straddler(620, 120, 'SSR нагрева', 'AC, zero-cross, радиатор', [(660, '+'), (700, '−')],
+straddler(620, 120, 'SSR нагрева', 'GEYA GSR2-1-25A', [(660, '+'), (700, '−')],
           [(645, 'ТЭН'), (715, 'H2')])
+text(680, 654, 'DIN, радиатор встроен', 'tiny', 'middle')
+text(680, 667, 'ключ: MMBT3904,', 'tiny', 'middle')
+text(680, 678, 'база 1 кОм от J10.3', 'tiny', 'middle')
+text(680, 691, 'варистор 10D471K', 'tiny', 'middle')
 straddler(980, 140, 'RobotDyn', 'диммер помпы', [(1005, 'VCC'), (1030, 'GND'), (1055, 'Z-C'), (1082, 'PSM')],
           [(1000, 'LOAD'), (1064, 'L'), (1094, 'N')])
 straddler(1200, 124, 'SSR клапана', 'G3MB · High 5V', [(1226, 'DC+'), (1262, 'DC−'), (1298, 'CH1')],

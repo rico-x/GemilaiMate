@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" width="1600" height="1100" role="img" aria-label="Подключение Compact к штатной плате Gemilai 3007 для PID кофе по штатному NTC: отвод NTC через ADS1115 и изолятор I2C на J18, кнопки через PhotoMOS на J7, SSR нагрева на J10 последовательно со штатным выходом H2, помпа и клапан пролива через переключатель Штат/GM.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1100" width="1600" height="1100" role="img" aria-label="Подключение Compact к штатной плате Gemilai 3007 для PID кофе по штатному NTC: отвод NTC через ADS1115 и изолятор I2C на J18, кнопки через PhotoMOS на J7, SSR нагрева на J10 через NPN-ключ последовательно со штатным выходом H2, помпа и клапан пролива через переключатель Штат/GM.">
 <style>
 .t{font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
 .s{font:10.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
@@ -290,7 +290,7 @@
 <polyline points="965.0,437.8 1019.5,437.8 1019.5,594.0" class="lv"/>
 <polyline points="1050.0,345.6 1050.0,566.0 680.0,566.0 680.0,594.0" class="halo"/>
 <polyline points="1050.0,345.6 1050.0,566.0 680.0,566.0 680.0,594.0" class="lv"/>
-<text x="694.0" y="582.0" class="tiny" text-anchor="start">J10 нагрев: 3 IN → SSR +, 2 GND → SSR −, 1 свободен</text>
+<text x="694.0" y="582.0" class="tiny" text-anchor="start">J10 нагрев: 1 5V → SSR +, SSR − → ключ NPN, 3 IN → ключ, 2 GND</text>
 <polyline points="976.8,460.0 976.8,522.0 626.0,522.0 626.0,466.0" class="halo"/>
 <polyline points="976.8,460.0 976.8,522.0 626.0,522.0 626.0,466.0" class="lv"/>
 <polyline points="626.0,466.0 592.0,466.0" class="w"/>
@@ -319,11 +319,15 @@
 <text x="748.0" y="407.0" class="tiny" text-anchor="start">J6 давление: 5V · GND · OUT</text>
 <rect x="620.0" y="594.0" width="120.0" height="116.0" rx="4" class="blk"/>
 <text x="680.0" y="628.0" class="s b" text-anchor="middle">SSR нагрева</text>
-<text x="680.0" y="641.0" class="tiny" text-anchor="middle">AC, zero-cross, радиатор</text>
+<text x="680.0" y="641.0" class="tiny" text-anchor="middle">GEYA GSR2-1-25A</text>
 <text x="660.0" y="606.0" class="tiny" text-anchor="middle">+</text>
 <text x="700.0" y="606.0" class="tiny" text-anchor="middle">−</text>
 <text x="645.0" y="704.0" class="tiny" text-anchor="middle">ТЭН</text>
 <text x="715.0" y="704.0" class="tiny" text-anchor="middle">H2</text>
+<text x="680.0" y="654.0" class="tiny" text-anchor="middle">DIN, радиатор встроен</text>
+<text x="680.0" y="667.0" class="tiny" text-anchor="middle">ключ: MMBT3904,</text>
+<text x="680.0" y="678.0" class="tiny" text-anchor="middle">база 1 кОм от J10.3</text>
+<text x="680.0" y="691.0" class="tiny" text-anchor="middle">варистор 10D471K</text>
 <rect x="980.0" y="594.0" width="140.0" height="116.0" rx="4" class="blk"/>
 <text x="1050.0" y="628.0" class="s b" text-anchor="middle">RobotDyn</text>
 <text x="1050.0" y="641.0" class="tiny" text-anchor="middle">диммер помпы</text>
