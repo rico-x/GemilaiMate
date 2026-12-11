@@ -2,7 +2,7 @@
 
 The boards run the official GaggiMate controller firmware. CI points
 GEMILAIMATE_FIRMWARE at the official release sources; locally the sibling
-GemilaiMate-Firmware checkout is used, whose controller library is unmodified.
+GemilaiMate-Firmware checkout is used; its Pro Rev 1.1 profile adds the stock-board I2C pins on J18.
 """
 from pathlib import Path
 import math, os, re

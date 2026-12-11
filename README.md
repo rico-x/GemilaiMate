@@ -62,7 +62,7 @@
 - [Обзор: рендеры, сборочные виды, распиновка разъёмов](https://rico-x.github.io/GemilaiMate/compact.html) ([файл](docs/compact.html)).
 - [Подключение: схема, 3D и жгуты](https://rico-x.github.io/GemilaiMate/compact-wiring.html) ([файл](docs/compact-wiring.html)).
 - [Gemilai 3007Z: гидравлика с двумя трёхходовыми клапанами и подключение Compact](https://gemilaimate-3007z-wiring.wiseparrot.chatgpt.site/) (закрытая страница Sites, [копия HTML в репозитории](docs/gemilai-3007z-hydraulics.html)).
-- [Разбор штатной платы Gemilai 3007](docs/gemilai-3007-stock-board.md) · [Питание Compact от штатных 12 В](docs/gemilai-3007-stock-board.md#питание-compact-от-штатной-платы) · [Проверка общей помпы](docs/bench.md#проверка-общей-помпы).
+- [Разбор штатной платы Gemilai 3007](docs/gemilai-3007-stock-board.md) · [Питание Compact от штатных 12 В](docs/gemilai-3007-stock-board.md#питание-compact-от-штатной-платы) · [Проверка общей помпы](docs/bench.md#проверка-общей-помпы) · [PID кофе по штатному NTC](docs/gemilai-3007-ntc-tap.md).
 - [Закупка с расчётом количества](https://rico-x.github.io/GemilaiMate/compact-purchase.html) ([файл](docs/compact-purchase.html)) и [что докупить к прежнему комплекту](docs/compact-purchase-delta.md).
 - [Пошаговый монтаж с картами позиций](https://rico-x.github.io/GemilaiMate/compact-assembly.html) ([текстовая версия](docs/compact-assembly.md)).
 - [Угловые THT-вилки для штатных жгутов JST PH/XH](docs/compact-right-angle-connectors.md).

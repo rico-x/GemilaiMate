@@ -28,6 +28,8 @@ FUNCTIONS = {
     'sunriseSclPin': 'ALBA_SCL', 'sunriseSdaPin': 'ALBA_SDA',
     'ext1Pin': 'EXT1', 'ext2Pin': 'EXT2', 'ext3Pin': 'EXT3', 'ext4Pin': 'EXT4', 'ext5Pin': 'EXT5',
 }
+# GemilaiMate-Firmware only: I2C to the Gemilai stock board on J18. The official profile has no such fields.
+OPTIONAL = {'stockSdaPin': 'GPIO15', 'stockSclPin': 'GPIO16'}
 DETECT = {'DETECT_EN_PIN': 'DETECT_EN', 'DETECT_VALUE_PIN': 'BOARD_ID'}
 
 
@@ -62,8 +64,10 @@ def main():
     config = profile('GM_PRO_REV_11')
     assert config['autodetectValue'] == BOARD_ID, config['autodetectValue']
     assigned = pin_fields(config)
-    assert set(assigned) == set(FUNCTIONS), ('profile pin fields changed', sorted(set(assigned) ^ set(FUNCTIONS)))
-    wanted = {**{FUNCTIONS[k]: v for k, v in assigned.items()}, **{DETECT[k]: v for k, v in detect_pins().items()}}
+    known = {**FUNCTIONS, **OPTIONAL}
+    assert set(FUNCTIONS) <= set(assigned) <= set(known), (
+        'profile pin fields changed', sorted(set(FUNCTIONS) - set(assigned)), sorted(set(assigned) - set(known)))
+    wanted = {**{known[k]: v for k, v in assigned.items()}, **{DETECT[k]: v for k, v in detect_pins().items()}}
     for net, gpio in wanted.items():
         assert gpio_of_net.get(net) == {gpio}, (net, 'firmware GPIO', gpio, 'netlist GPIO', gpio_of_net.get(net))
 
