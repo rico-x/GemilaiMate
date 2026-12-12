@@ -28,8 +28,8 @@ FUNCTIONS = {
     'sunriseSclPin': 'ALBA_SCL', 'sunriseSdaPin': 'ALBA_SDA',
     'ext1Pin': 'EXT1', 'ext2Pin': 'EXT2', 'ext3Pin': 'EXT3', 'ext4Pin': 'EXT4', 'ext5Pin': 'EXT5',
 }
-# GemilaiMate-Firmware only: I2C to the Gemilai stock board on J18. The official profile has no such fields.
-OPTIONAL = {'stockSdaPin': 'GPIO15', 'stockSclPin': 'GPIO16'}
+# GemilaiMate-Firmware only: stock bus and changeover relay, with their J18 contacts.
+OPTIONAL = {'stockSdaPin': ('GPIO15', '4'), 'stockSclPin': ('GPIO16', '5'), 'stockRelayPin': ('GPIO5', '3')}
 DETECT = {'DETECT_EN_PIN': 'DETECT_EN', 'DETECT_VALUE_PIN': 'BOARD_ID'}
 
 
@@ -49,12 +49,15 @@ def ohms(text):
 def main():
     netlist = s.loads((H / 'gemilaimate-compact.net').read_text())
     gpio_of_net = {}
+    j18_nets = {}
     for net in children(netlist, 'nets')[0][1:]:
+        net_name = str(value(net, 'name')).lstrip('/')
         for node in children(net, 'node'):
-            if str(value(node, 'ref')) == 'U1':
-                pin = int(str(value(node, 'pin')))
-                if pin in WROOM1_GPIO:
-                    gpio_of_net.setdefault(str(value(net, 'name')).lstrip('/'), set()).add(WROOM1_GPIO[pin])
+            ref, pin = str(value(node, 'ref')), str(value(node, 'pin'))
+            if ref == 'U1' and int(pin) in WROOM1_GPIO:
+                gpio_of_net.setdefault(net_name, set()).add(WROOM1_GPIO[int(pin)])
+            if ref == 'J18':
+                j18_nets[pin] = net_name
     design = json.loads((H / 'design.json').read_text())
     parts = {c['ref']: c for c in design['parts']}
     for pin in parts['U1']['pins']:
@@ -64,9 +67,12 @@ def main():
     config = profile('GM_PRO_REV_11')
     assert config['autodetectValue'] == BOARD_ID, config['autodetectValue']
     assigned = pin_fields(config)
-    known = {**FUNCTIONS, **OPTIONAL}
+    known = {**FUNCTIONS, **{field: net for field, (net, _) in OPTIONAL.items()}}
     assert set(FUNCTIONS) <= set(assigned) <= set(known), (
         'profile pin fields changed', sorted(set(FUNCTIONS) - set(assigned)), sorted(set(assigned) - set(known)))
+    for field in assigned.keys() & OPTIONAL.keys():
+        net, j18_pin = OPTIONAL[field]
+        assert j18_nets.get(j18_pin) == net, (field, f'J18.{j18_pin}', net, j18_nets.get(j18_pin))
     wanted = {**{known[k]: v for k, v in assigned.items()}, **{DETECT[k]: v for k, v in detect_pins().items()}}
     for net, gpio in wanted.items():
         assert gpio_of_net.get(net) == {gpio}, (net, 'firmware GPIO', gpio, 'netlist GPIO', gpio_of_net.get(net))

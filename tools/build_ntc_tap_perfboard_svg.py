@@ -1,205 +1,32 @@
 #!/usr/bin/env python3
-"""Perfboard layout for the NTC tap in docs/gemilai-3007-ntc-tap.md.
+"""Perfboard drawing for the NTC tap and the changeover relays in docs/gemilai-3007-ntc-tap.md.
 
-2.54 mm board with separate pads: modules, header and harness wires on top, links and SMD parts underneath.
-The script checks that every net is one connected piece, that no pad joins two nets, that every part pin sits on
-its net and that the stock-board side keeps five pitches from the Compact side. --check also fails when the committed
-SVG is stale.
+The shared layout describes the physical cut and all retained and stripped pads.
+This tool generates the assembly drawing and the CSV list of pads to strip before assembly.
 
 ISO1540 module geometry follows the Adafruit 4903 board files (adafruit/Adafruit-ISO1540-PCB): header rows 12.7 mm
 apart, side 1 VCC SCL SDA GND, side 2 VCC SCL SDA GND, 10 kOhm pull-ups on both sides.
 """
-import argparse, sys
+import argparse, csv, io, sys
 from pathlib import Path
 from html import escape
 
+import ntc_tap_perfboard_layout as L
+from ntc_tap_perfboard_layout import COLS, ROWS, ref, expand
+
 REPO = Path(__file__).resolve().parents[1]
 OUT = REPO / 'docs/gemilai-3007-ntc-tap-perfboard.svg'
-COLS, ROWS = 21, 15                      # holes used, top view: column 0 on the left, row 0 at the top
-STOCK = {'V5', 'GND', 'SCL', 'SDA', 'A0', 'A1', 'A2', 'A3', 'ALRT'}
+COPPER_CSV = REPO / 'hardware/ntc-tap-perfboard/remove-copper.csv'
 
-
-def ref(c, r):
-    return f'{chr(65 + r)}{c + 1}'
-
-
-# ---------------------------------------------------------------- design, top-view coordinates
-# Module pins: (part, pin, column, row, net)
-ADS = ['VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALRT', 'A0', 'A1', 'A2', 'A3']
-ADS_NET = ['V5', 'GND', 'SCL', 'SDA', 'GND', 'ALRT', 'A0', 'A1', 'A2', 'A3']
-CA, R0 = 3, 3                            # ADS1115 header column, VDD row
-CI, CS, CX = 11, 16, 18                  # ISO1540 side 1, side 2, header to J18
-pins = [('U1', n, CA, R0 + i, ADS_NET[i]) for i, n in enumerate(ADS)]
-pins += [('U2', n + '1', CI, R0 + 1 + i, net) for i, (n, net) in enumerate(zip(['VCC', 'SCL', 'SDA', 'GND'],
-                                                                               ['V5', 'SCL', 'SDA', 'GND']))]
-pins += [('U2', n + '2', CS, R0 + 1 + i, net) for i, (n, net) in enumerate(zip(['VCC', 'SCL', 'SDA', 'GND'],
-                                                                               ['V3', 'SCL2', 'SDA2', 'GND2']))]
-J18 = ['J18.1 3V3', 'J18.5 SCL', 'J18.4 SDA', 'J18.2 GND']
-pins += [('X3', str(i + 1), CX, R0 + 1 + i, net) for i, net in enumerate(['V3', 'SCL2', 'SDA2', 'GND2'])]
-
-# Harness wires soldered from the top: (label, column, row, net, side of the board the wire leaves from)
-wires = [
-    ('5 В PCB-D', 1, 3, 'V5', 'L'),
-    ('NTC1 через 10 кОм', 1, 9, 'A0', 'L'),
-    ('NTC2 через 10 кОм', 1, 10, 'A1', 'L'),
-    ('кнопки через 100 кОм', 1, 11, 'A2', 'L'),
-    ('SW через 100 кОм', 1, 12, 'A3', 'L'),
-    ('GND PCB-D', 1, 14, 'GND', 'L'),
-    ('J10.1 +5 В', 20, 9, 'P5', 'R'),
-    ('SSR вход +', 20, 10, 'P5', 'R'),
-    ('SSR вход −', 20, 11, 'KC', 'R'),
-    ('J10.3 IN', 20, 13, 'KIN', 'R'),
-    ('J10.2 GND', 20, 14, 'KG', 'R'),
-]
-
-# Links under the board: corner points, each leg horizontal or vertical
-runs = [
-    ('V5', [(0, 13), (0, 3), (CI, 3), (CI, 4)]),
-    ('V5', [(0, 13), (2, 13)]),
-    ('GND', [(CA, 4), (2, 4), (2, 7), (CI, 7)]),
-    ('GND', [(5, 7), (5, 14), (1, 14)]),
-    ('SCL', [(CA, 5), (CI, 5)]),
-    ('SDA', [(CA, 6), (CI, 6)]),
-    ('A0', [(1, 9), (4, 9)]),
-    ('A1', [(1, 10), (4, 10)]),
-    ('A2', [(1, 11), (4, 11)]),
-    ('A3', [(1, 12), (4, 12)]),
-    ('V3', [(CS, 4), (19, 4), (19, 5)]),
-    ('SCL2', [(CS, 5), (CX, 5)]),
-    ('SDA2', [(CS, 6), (19, 6)]),
-    ('GND2', [(CS, 7), (CX, 7)]),
-    ('P5', [(20, 9), (20, 10)]),
-    ('KC', [(20, 11), (18, 11)]),
-    ('KIN', [(20, 13), (19, 13)]),
-    ('KB', [(18, 12), (18, 13)]),
-    ('KG', [(20, 14), (17, 14), (17, 12)]),
-]
-
-# SMD parts under the board: (ref, value, (pad, net), (pad, net), optional)
-smd = [
-    ('C1', '100 нФ', ((4, 9), 'A0'), ((5, 9), 'GND'), False),
-    ('C2', '100 нФ', ((4, 10), 'A1'), ((5, 10), 'GND'), False),
-    ('C3', '10 нФ', ((4, 11), 'A2'), ((5, 11), 'GND'), False),
-    ('C4', '10 нФ', ((4, 12), 'A3'), ((5, 12), 'GND'), False),
-    ('R5', '100 кОм', ((2, 12), 'A3'), ((2, 13), 'V5'), False),
-    ('R7', '1 кОм', ((19, 13), 'KIN'), ((18, 13), 'KB'), False),
-    ('R9', '4,7 кОм', ((17, 4), 'V3'), ((17, 5), 'SCL2'), True),
-    ('R8', '4,7 кОм', ((19, 5), 'V3'), ((19, 6), 'SDA2'), True),
-]
-# MMBT3904, SOT-23 under the board: B and E on neighbouring pads, C bridged with solder to the pad above B
-Q1 = {'B': ((18, 12), 'KB'), 'E': ((17, 12), 'KG'), 'C': ((18, 11), 'KC')}
-
-# Module bodies seen from the top, in pitches: (label, c0, r0, c1, r1). ADS1115: pin row 1.78 mm from the edge,
-# body 28 x 17 mm; ISO1540: 25.4 x 17.78 mm, header rows 2.54 mm in from the edges.
-bodies = [('ADS1115 · U1', CA - 1.78 / 2.54, R0 - 2.57 / 2.54, CA + 15.22 / 2.54, R0 + 9 + 2.57 / 2.54),
-          ('ISO1540 · U2', CI - 1, R0 + 1 - 3.5, CS + 1, R0 + 4 + 3.5)]
-BARRIER = (CI + 1, CS - 1)               # columns kept empty under the isolator
-
-# Schematic the layout must realise: net -> terminals
-schematic = {
-    'V5': {'U1.VDD', 'U2.VCC1', 'R5', 'w:5 В PCB-D'},
-    'GND': {'U1.GND', 'U1.ADDR', 'U2.GND1', 'C1', 'C2', 'C3', 'C4', 'w:GND PCB-D'},
-    'SCL': {'U1.SCL', 'U2.SCL1'}, 'SDA': {'U1.SDA', 'U2.SDA1'},
-    'A0': {'U1.A0', 'C1', 'w:NTC1 через 10 кОм'}, 'A1': {'U1.A1', 'C2', 'w:NTC2 через 10 кОм'},
-    'A2': {'U1.A2', 'C3', 'w:кнопки через 100 кОм'}, 'A3': {'U1.A3', 'C4', 'R5', 'w:SW через 100 кОм'},
-    'V3': {'U2.VCC2', 'X3.1', 'R8', 'R9'}, 'SCL2': {'U2.SCL2', 'X3.2', 'R9'},
-    'SDA2': {'U2.SDA2', 'X3.3', 'R8'}, 'GND2': {'U2.GND2', 'X3.4'},
-    'P5': {'w:J10.1 +5 В', 'w:SSR вход +'}, 'KC': {'w:SSR вход −', 'Q1.C'},
-    'KIN': {'w:J10.3 IN', 'R7'}, 'KB': {'R7', 'Q1.B'}, 'KG': {'w:J10.2 GND', 'Q1.E'},
-}
-
-
-# ---------------------------------------------------------------- checks
-def expand(pts):
-    out = [pts[0]]
-    for (c0, r0), (c1, r1) in zip(pts, pts[1:]):
-        assert c0 == c1 or r0 == r1, f'diagonal leg {ref(c0, r0)}-{ref(c1, r1)}'
-        dc, dr = (c1 > c0) - (c1 < c0), (r1 > r0) - (r1 < r0)
-        c, r = c0, r0
-        while (c, r) != (c1, r1):
-            c, r = c + dc, r + dr
-            out.append((c, r))
-    return out
-
-
-def verify():
-    errors = []
-    owner, term = {}, {}
-
-    def claim(pad, net, what):
-        c, r = pad
-        if not (0 <= c < COLS and 0 <= r < ROWS):
-            errors.append(f'{what} at {pad} is off the board')
-        if owner.setdefault(pad, net) != net:
-            errors.append(f'{ref(*pad)}: {what} puts {net} on a pad of {owner[pad]}')
-
-    for part, pin, c, r, net in pins:
-        claim((c, r), net, f'{part}.{pin}')
-        term.setdefault(net, []).append((f'{part}.{pin}', (c, r)))
-    for label, c, r, net, _ in wires:
-        claim((c, r), net, label)
-        term.setdefault(net, []).append((f'w:{label}', (c, r)))
-    parent = {}
-
-    def find(p):
-        while parent.setdefault(p, p) != p:
-            p = parent[p]
-        return p
-
-    for net, pts in runs:
-        cells = expand(pts)
-        for p in cells:
-            claim(p, net, f'link {net}')
-        for a, b in zip(cells, cells[1:]):
-            parent[find(a)] = find(b)
-    for name, _, (pa, na), (pb, nb), _ in smd:
-        if abs(pa[0] - pb[0]) + abs(pa[1] - pb[1]) != 1:
-            errors.append(f'{name}: pads {ref(*pa)} and {ref(*pb)} are not neighbours')
-        for p, n in ((pa, na), (pb, nb)):
-            claim(p, n, name)
-            term.setdefault(n, []).append((name, p))
-    (b, nb), (e, ne), (cp, nc) = Q1['B'], Q1['E'], Q1['C']
-    if abs(b[0] - e[0]) != 1 or b[1] != e[1] or cp != (b[0], b[1] - 1):
-        errors.append('Q1: B and E must sit on neighbouring pads of one row, C on the pad above B')
-    for pin, (p, n) in Q1.items():
-        claim(p, n, f'Q1.{pin}')
-        term.setdefault(n, []).append((f'Q1.{pin}', p))
-    if (e[0], e[1] - 1) in owner:
-        errors.append(f'Q1: pad {ref(e[0], e[1] - 1)} next to C must stay free')
-    for net, want in schematic.items():
-        got = {t for t, _ in term.get(net, [])}
-        if got != want:
-            errors.append(f'{net}: terminals {sorted(got)} differ from schematic {sorted(want)}')
-        roots = {find(p) for _, p in term.get(net, [])}
-        if len(roots) > 1:
-            errors.append(f'{net}: split into {len(roots)} pieces')
-    extra = set(term) - set(schematic) - {'ALRT'}
-    if extra:
-        errors.append(f'nets not in the schematic: {sorted(extra)}')
-    hot = [p for p, n in owner.items() if n in STOCK]
-    cold = [p for p, n in owner.items() if n not in STOCK]
-    gap = min(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5 for a in hot for b in cold)
-    if gap < CS - CI:
-        errors.append(f'stock side comes {gap} pitches from the Compact side, need {CS - CI}')
-    for p, n in owner.items():
-        if BARRIER[0] <= p[0] <= BARRIER[1]:
-            errors.append(f'{ref(*p)} ({n}) is inside the isolation gap')
-    top = [(label, c, r) for label, c, r, _, _ in wires]
-    top += [(f'X3.{pin}', c, r) for part, pin, c, r, _ in pins if part == 'X3']
-    for label, c, r in top:
-        for name, c0, r0, c1, r1 in bodies:
-            if c0 - 0.5 < c < c1 + 0.5 and r0 - 0.5 < r < r1 + 0.5:
-                errors.append(f'{label} at {ref(c, r)} is under or against {name}')
-    return errors, owner
-
-
-# ---------------------------------------------------------------- drawing
-P = 24
-W, H = 1660, 820
-VIEW = {'top': (200, 150), 'bottom': (980, 150)}
-COLOR = {'V5': '#d23a2e', 'V3': '#d23a2e', 'P5': '#d23a2e', 'GND': '#1d2125', 'GND2': '#1d2125', 'KG': '#1d2125',
-         'SCL': '#2f62b0', 'SDA': '#2f62b0', 'SCL2': '#2f62b0', 'SDA2': '#2f62b0', 'A0': '#7a3fa6', 'A1': '#7a3fa6',
-         'A2': '#b0570e', 'A3': '#b0570e', 'KC': '#2e6b30', 'KIN': '#2e6b30', 'KB': '#2e6b30', 'ALRT': '#8a9096'}
+P = 22
+W, H = 1800, 1250
+VIEW = {'top': (262, 176), 'bottom': (1150, 176)}
+MAINS_C = '#9b2d20'
+COLOR = {'V5': '#d23a2e', 'V3': '#d23a2e', 'P5': '#d23a2e', 'PR': '#e0703a', 'GND': '#1d2125', 'GND2': '#1d2125',
+         'KG': '#1d2125', 'KD': '#6b7177', 'SCL': '#2f62b0', 'SDA': '#2f62b0', 'SCL2': '#2f62b0', 'SDA2': '#2f62b0',
+         'A0': '#7a3fa6', 'A1': '#7a3fa6', 'A2': '#b0570e', 'A3': '#b0570e', 'KC': '#2e6b30', 'KIN': '#2e6b30',
+         'KB': '#2e6b30', 'G5': '#0f7c86', 'QG': '#0f7c86', 'ALRT': '#8a9096'}
+COLOR.update({n: MAINS_C for n in L.MAINS})
 o = []
 add = o.append
 
@@ -212,151 +39,257 @@ def xy(view, c, r):
 def text(x, y, s, cls='t', anchor='start', rot=None, fill=None):
     t = f' transform="rotate({rot} {x:.1f} {y:.1f})"' if rot else ''
     f = f' fill="{fill}"' if fill else ''
-    if cls in ('pl', 'smdl'):            # white outline drawn first: cairosvg ignores paint-order
+    if cls in ('pl', 'smdl', 'pn'):      # white outline drawn first: cairosvg ignores paint-order
         add(f'<text x="{x:.1f}" y="{y:.1f}" class="{cls} halo" text-anchor="{anchor}"{t}>{escape(s)}</text>')
     add(f'<text x="{x:.1f}" y="{y:.1f}" class="{cls}" text-anchor="{anchor}"{t}{f}>{escape(s)}</text>')
 
 
+def rect_cr(view, c0, r0, c1, r1, cls, rx=3):
+    (xa, ya), (xb, yb) = xy(view, c0, r0), xy(view, c1, r1)
+    add(f'<rect x="{min(xa, xb):.1f}" y="{min(ya, yb):.1f}" width="{abs(xb - xa):.1f}" height="{abs(yb - ya):.1f}" '
+        f'rx="{rx}" class="{cls}"/>')
+
+
 def board(view, title):
-    x0, y0 = xy(view, 0, 0)
-    x1, y1 = xy(view, COLS - 1, ROWS - 1)
-    lx, rx = min(x0, x1), max(x0, x1)
-    add(f'<rect x="{lx - 0.8 * P:.1f}" y="{y0 - 0.8 * P:.1f}" width="{rx - lx + 1.6 * P:.1f}" '
-        f'height="{y1 - y0 + 1.6 * P:.1f}" rx="6" class="pcb"/>')
-    text((lx + rx) / 2, y0 - 2.6 * P, title, 'h2', 'middle')
-    for c in range(COLS):
-        x, _ = xy(view, c, 0)
-        text(x, y0 - 1.15 * P, str(c + 1), 'idx', 'middle')
-    for c in range(COLS):
-        for r in range(ROWS):
-            x, y = xy(view, c, r)
-            add(f'<circle cx="{x}" cy="{y}" r="7.2" class="pad"/><circle cx="{x}" cy="{y}" r="2.6" class="drill"/>')
+    left, top, right, bottom = L.EDGE
+    rect_cr(view, left, top, right, bottom, 'pcb', 2)
+    rect_cr(view, left, L.MAINS_ROW - 0.5, right, bottom, 'mains', 2)
+    c0, c1, r1 = L.LV_BARRIER
+    rect_cr(view, c0 - 0.5, top, c1 + 0.5, r1 + 0.5, 'gap', 2)
+    x, y = xy(view, (left + right) / 2, top)
+    text(x, y - 25, title, 'h2', 'middle')
+    for c in range(L.EDGE_COL + 1):
+        x, y = xy(view, c, top)
+        text(x, y - 7, L.col_name(c), 'idx', 'middle')
+    stripped = L.stripped_pads()
+    for c, r in L.HOLES:
+        x, y = xy(view, c, r)
+        if view == 'bottom' and (c, r) in stripped:
+            add(f'<circle cx="{x}" cy="{y}" r="6.6" class="stripped"/>')
+        if view == 'bottom' and (c, r) not in stripped:
+            add(f'<circle cx="{x}" cy="{y}" r="6.6" class="pad"/>')
+        add(f'<circle cx="{x}" cy="{y}" r="2.6" class="drill"/>')
 
 
-def row_letters(view):
+def row_numbers(view):
     """Drawn last, on a white tag, so the harness wires pass behind them."""
-    xa, xb = sorted(xy(view, c, 0)[0] for c in (0, COLS - 1))
-    for r in range(ROWS):
+    xa, xb = sorted(xy(view, c, 0)[0] for c in (0, L.EDGE_COL))
+    for r in range(L.TOP_ROW, L.BOTTOM_ROW + 1):
         _, y = xy(view, 0, r)
-        for x in (xa - 1.15 * P, xb + 1.15 * P):
-            add(f'<rect x="{x - 6:.1f}" y="{y - 7:.1f}" width="12" height="14" rx="2" class="bg"/>')
-            text(x, y + 3.5, chr(65 + r), 'idx', 'middle')
+        for x in (xa - 1.1 * P, xb + 1.1 * P):
+            add(f'<rect x="{x - 7:.1f}" y="{y - 6.5:.1f}" width="14" height="13" rx="2" class="bg"/>')
+            text(x, y + 3.5, str(r + 1), 'idx', 'middle')
 
 
-def barrier(view):
-    xa, y0 = xy(view, BARRIER[0] - 0.5, -0.6)
-    xb, y1 = xy(view, BARRIER[1] + 0.5, ROWS - 0.4)
-    add(f'<rect x="{min(xa, xb):.1f}" y="{y0:.1f}" width="{abs(xb - xa):.1f}" height="{y1 - y0:.1f}" class="gap"/>')
-    for c, label in ((CA + 1, 'сторона штатной платы'), (CS + 2, 'сторона Compact')):
-        x, y = xy(view, c, ROWS - 1)
-        text(x, y + 1.45 * P, label, 'zl', 'middle', fill='#a3281c' if c < CI else '#2e6b30')
+def zones(view):
+    x, y = xy(view, L.EDGE_COL / 2, L.EDGE[3] + 1.05)
+    text(x, y, f'СЕТЬ 230 В · убрать пятаки по маске и CSV', 'zl', 'middle', fill=MAINS_C)
+    for c, label, color in ((L.CA + 1, 'сторона штатной платы', '#a3281c'), (L.CS + 1, 'сторона Compact', '#2e6b30')):
+        x, y = xy(view, c, -0.15)
+        add(f'<rect x="{x - 66:.1f}" y="{y - 8:.1f}" width="132" height="11" rx="2" class="bg" opacity=".85"/>')
+        text(x, y + 1, label, 'zt', 'middle', fill=color)
 
 
 def wire_stub(view, label, c, r, net, side):
     x, y = xy(view, c, r)
     left = (side == 'L') == (view == 'top')
-    edge = xy(view, 0 if side == 'L' else COLS - 1, r)[0] + (-1 if left else 1) * 1.9 * P
+    edge = xy(view, 0 if side == 'L' else L.EDGE_COL, r)[0] + (-1 if left else 1) * 1.9 * P
     add(f'<polyline points="{edge:.1f},{y} {x},{y}" class="wire" stroke="{COLOR[net]}"/>')
     add(f'<circle cx="{x}" cy="{y}" r="5" fill="{COLOR[net]}"/>')
     text(edge + (-6 if left else 6), y + 4, label, 's', 'end' if left else 'start')
 
 
+def relay_top(name):
+    k = L.relays[name]
+    c0, r0, c1, r1 = L.relay_body(name)
+    rect_cr('top', c0, r0, c1, r1, 'relay', 4)
+    xa, ya = xy('top', (c0 + c1) / 2, k['r'] + 3.6)
+    text(xa, ya, name, 'mod', 'middle')
+    text(xa, ya + 16, k['model'], 'tw', 'middle')
+    text(xa, ya + 30, 'катушка 5 В', 'tw', 'middle')
+    for pin, c, r, net in L.relay_pins(name):
+        x, y = xy('top', c, r)
+        add(f'<rect x="{x - 3.5}" y="{y - 3.5}" width="7" height="7" class="rpin"/>')
+        right = c > k['c']
+        text(x + (-7 if right else 7), y + 3.5, pin, 'plw', 'end' if right else 'start')
+
+
+def terminal_top(name):
+    t = L.terminals[name]
+    c0, r0, c1, r1 = L.terminal_body(name)
+    rect_cr('top', c0, r0, c1, r1, 'term', 3)
+    x, y = xy('top', (c0 + c1) / 2, r0 - 0.45)
+    text(x, y, name, 'smdl', 'middle')
+    for pin, c, r, net in L.terminal_pins(name):
+        x, y = xy('top', c, r)
+        add(f'<rect x="{x - 3.5}" y="{y - 3.5}" width="7" height="7" class="rpin"/>')
+        text(x - 8, y + 3.5, pin, 'pl', 'end')
+
+
 def top_view():
-    board('top', 'Вид сверху: модули, гребёнка, провода жгутов')
-    barrier('top')
-    for name, c0, r0, c1, r1 in bodies:
-        xa, ya = xy('top', c0, r0)
-        xb, yb = xy('top', c1, r1)
-        cls = 'ads' if name.startswith('ADS') else 'iso'
-        add(f'<rect x="{xa:.1f}" y="{ya:.1f}" width="{xb - xa:.1f}" height="{yb - ya:.1f}" rx="4" class="{cls}"/>')
-    xa, ya = xy('top', CA + 3.6, R0 + 9.55)
+    board('top', 'Вид сверху: модули, реле, клеммники, гребёнки, провода жгутов')
+    zones('top')
+    for name, c0, r0, c1, r1 in L.bodies:
+        rect_cr('top', c0, r0, c1, r1, 'ads' if name.startswith('ADS') else 'iso', 4)
+    xa, ya = xy('top', L.CA + 3.6, L.R0 + 9.4)
     text(xa, ya, 'ADS1115 · U1', 'mod', 'middle')
-    xa, ya = xy('top', (CI + CS) / 2, R0 + 6.8)
+    xa, ya = xy('top', (L.CI + L.CS) / 2, L.R0 + 6.9)
     text(xa, ya, 'ISO1540 · U2', 'mod', 'middle')
-    xa, ya = xy('top', (CI + CS) / 2, R0 + 5.9)
-    text(xa, ya, 'барьер', 'tiny', 'middle', fill='#5c3a8a')
-    xa, ya = xy('top', CI + 1.2, R0 - 1.7)
-    text(xa, ya, 'сторона 1 · 5 В', 'tiny', 'middle', fill='#fff')
-    xa, ya = xy('top', CS - 1.2, R0 - 0.75)
-    text(xa, ya, 'сторона 2 · 3,3 В', 'tiny', 'middle', fill='#fff')
-    xa, ya = xy('top', CX - 0.42, R0 + 0.55)
-    xb, yb = xy('top', CX + 0.42, R0 + 4.45)
-    add(f'<rect x="{xa:.1f}" y="{ya:.1f}" width="{xb - xa:.1f}" height="{yb - ya:.1f}" class="hdr"/>')
-    for part, pin, c, r, net in pins:
+    xa, ya = xy('top', (L.CI + L.CS) / 2, L.R0 + 5.9)
+    text(xa, ya, 'барьер', 'tw', 'middle')
+    for name in L.relays:
+        relay_top(name)
+    for name in L.terminals:
+        terminal_top(name)
+    for part in L.HEADERS:
+        hp = [(c, r) for p, _, c, r, _ in L.pins if p == part]
+        (ca, ra), (cb, rb) = hp[0], hp[-1]
+        rect_cr('top', ca - 0.42, ra - 0.45, cb + 0.42, rb + 0.45, 'hdr', 1.5)
+    for part, pin, c, r, net in L.pins:
         x, y = xy('top', c, r)
         add(f'<rect x="{x - 4}" y="{y - 4}" width="8" height="8" class="pin"/>')
         if part == 'U1':
             text(x + 9, y + 3.5, pin, 'plw')
         elif part == 'U2':
             text(x + (9 if pin.endswith('1') else -9), y + 3.5, pin, 'plw', 'start' if pin.endswith('1') else 'end')
-        else:
-            edge = xy('top', COLS - 1, r)[0] + 1.9 * P
-            text(edge + 6, y + 3.5, J18[int(pin) - 1], 's')
+        elif part == 'X3':
+            edge = xy('top', L.EDGE_COL, r)[0] + 1.9 * P
+            text(edge + 6, y + 3.5, L.J18[int(pin) - 1], 's')
             add(f'<polyline points="{x + 6},{y} {edge},{y}" class="dup"/>')
-    edge = xy('top', COLS - 1, 0)[0] + 1.9 * P
-    text(edge + 6, xy('top', CX, R0 + 0.2)[1], 'X3 → Dupont к J18'.replace('→', '·'), 'tiny')
-    for w in wires:
+    jp_col, jp_row = next((c, r) for part, pin, c, r, _ in L.pins if part == 'JP1' and pin == '1')
+    jx, jy = xy('top', jp_col, jp_row + 0.5)
+    add(f'<rect x="{jx - 6}" y="{jy - 15}" width="12" height="30" rx="2" class="cap"/>')
+    text(jx - 10, jy + 4, 'JP1', 'smdl', 'end')
+    x4_col, x4_row = next((c, r) for part, _, c, r, _ in L.pins if part == 'X4')
+    x, y = xy('top', x4_col, x4_row)
+    edge = xy('top', L.EDGE_COL, x4_row)[0] + 1.9 * P
+    add(f'<polyline points="{x + 6},{y} {edge},{y}" class="dup"/>')
+    text(edge + 6, y + 3.5, 'X4 · Dupont к J18.3 GPIO5', 's')
+    edge = xy('top', L.EDGE_COL, 0)[0] + 1.9 * P
+    text(edge + 6, xy('top', 0, L.R0 + 0.2)[1], 'X3 · Dupont к J18', 'tiny')
+    for w in L.wires:
         wire_stub('top', *w)
-    row_letters('top')
+    row_numbers('top')
 
 
-def bottom_view(owner):
-    board('bottom', 'Вид снизу (зеркально): перемычки и SMD')
-    barrier('bottom')
-    for net, pts in runs:
+def sot(view, name, q):
+    (p1, _), (p2, _), (p3, _) = q['pads']
+    (x1, y1), (x2, y2), (x3, y3) = xy(view, *p1), xy(view, *p2), xy(view, *p3)
+    side = 1 if y3 > y1 else -1
+    mx, lead = (x1 + x2) / 2, (x1 - x2) / abs(x1 - x2) * 9        # leads 1.9 mm apart, 8.7 px per mm
+    by = y1 + side * 8
+    add(f'<polyline points="{mx},{by + side * 10} {x3},{y3}" class="blob"/>')
+    add(f'<rect x="{mx - 14:.1f}" y="{by - 6:.1f}" width="28" height="12" rx="1.5" class="sot"/>')
+    for x in (mx + lead, mx - lead):
+        add(f'<rect x="{x - 2.5:.1f}" y="{y1 - 2.5:.1f}" width="5" height="5" class="lead"/>')
+    add(f'<rect x="{mx - 2.5:.1f}" y="{by + side * 6 - 2.5:.1f}" width="5" height="5" class="lead"/>')
+    a, b, c = q['names']
+    text(mx + lead, y1 - side * 9 + 3, a, 'pn', 'middle')
+    text(mx - lead, y1 - side * 9 + 3, b, 'pn', 'middle')
+    text(mx + 8, by + side * 12 + 3, c, 'pn')
+    if side > 0:                    # pin 3 below: the pad right of the body belongs to a relay coil
+        text(min(x1, x2) - 9, y1 + 13, name, 'smdl', 'end')
+    else:
+        text(max(x1, x2) + 12, y1 + 4, name, 'smdl')
+
+
+def bottom_view():
+    board('bottom', 'Вид снизу (зеркально): перемычки, сетевые связи, SMD')
+    zones('bottom')
+    for net, pts in L.runs:
         cells = expand(pts)
         path = ' '.join(f'{x},{y}' for x, y in (xy('bottom', c, r) for c, r in cells))
-        add(f'<polyline points="{path}" class="trace" stroke="{COLOR[net]}"/>')
-    for part, pin, c, r, net in pins:
+        add(f'<polyline points="{path}" class="{"mtrace" if net in L.MAINS else "trace"}" stroke="{COLOR[net]}"/>')
+    joints = [(c, r) for part, _, c, r, _ in L.pins]
+    joints += [(c, r) for k in L.relays for _, c, r, _ in L.relay_pins(k)]
+    joints += [(c, r) for t in L.terminals for _, c, r, _ in L.terminal_pins(t)]
+    for c, r in joints:
         x, y = xy('bottom', c, r)
-        add(f'<circle cx="{x}" cy="{y}" r="6.4" class="joint"/>')
+        add(f'<circle cx="{x}" cy="{y}" r="6" class="joint"/>')
+    for part, pin, c, r, net in L.pins:
+        x, y = xy('bottom', c, r)
         if part == 'U1':
-            text(x - 10, y + 3.5, pin, 'pl', 'end')
+            text(x - 9, y + 3.5, pin, 'pl', 'end')
         elif part == 'U2':
             side1 = pin.endswith('1')
-            text(x + (-10 if side1 else 10), y + 3.5, pin, 'pl', 'end' if side1 else 'start')
-    for name, value, (pa, _), (pb, _), optional in smd:
+            text(x + (-9 if side1 else 9), y + 3.5, pin, 'pl', 'end' if side1 else 'start')
+    for name in L.relays:
+        for pin, c, r, net in L.relay_pins(name):
+            x, y = xy('bottom', c, r)
+            if pin in ('1', '8'):           # coil pins sit between D1 and Q2: label above
+                text(x, y - 9, f'{name}.{pin}', 'pn', 'middle')
+            else:
+                text(x + 8, y - 6, f'{name}.{pin}', 'pn')
+    for name in L.terminals:
+        for pin, c, r, net in L.terminal_pins(name):
+            x, y = xy('bottom', c, r)
+            text(x + 8, y - 6, f'{name}.{pin}', 'pn')
+    for part in L.HEADERS:
+        for p, pin, c, r, net in L.pins:
+            if p == part:
+                x, y = xy('bottom', c, r)
+                text(x + 8, y - 6, f'{part}.{pin}', 'pn')
+    for name, _, a, b in L.jumpers:
+        _, ya = xy('bottom', *a)
+        xb, yb = xy('bottom', *b)
+        route = ' '.join(f'{x},{y}' for x, y in (xy('bottom', *p) for p in L.jumper_route(a, b)))
+        add(f'<polyline points="{route}" class="insulated"/>')
+        text(xb - 8, (ya + yb) / 2, name, 'pn', 'end')
+    for name, value, (pa, _), (pb, _), optional, _ in L.smd:
         (xa, ya), (xb, yb) = xy('bottom', *pa), xy('bottom', *pb)
         cx, cy = (xa + xb) / 2, (ya + yb) / 2
-        w, h = (20, 11) if ya == yb else (11, 20)
-        cls = 'smd opt' if optional else 'smd'
-        add(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="1.5" class="{cls}"/>')
-        text(cx + (0 if ya == yb else 3), cy + (3 if ya == yb else 0), name, 'ref', 'middle',
-             rot=None if ya == yb else -90)
-    (b, _), (e, _), (cp, _) = Q1['B'], Q1['E'], Q1['C']
-    (xb, yb), (xe, ye), (xc, yc) = xy('bottom', *b), xy('bottom', *e), xy('bottom', *cp)
-    mx, lead = (xb + xe) / 2, (xe - xb) / abs(xe - xb) * 9      # SOT-23 leads 1.9 mm apart, 9.45 px per mm
-    add(f'<polyline points="{mx},{yb - 18} {xc},{yc}" class="blob"/>')
-    add(f'<rect x="{mx - 14:.1f}" y="{yb - 15:.1f}" width="28" height="12" rx="1.5" class="sot"/>')
-    for x in (mx - lead, mx + lead):
-        add(f'<rect x="{x - 2.5:.1f}" y="{yb - 4:.1f}" width="5" height="5" class="lead"/>')
-    add(f'<rect x="{mx - 2.5:.1f}" y="{yb - 20:.1f}" width="5" height="5" class="lead"/>')
-    text(mx - lead, yb + 12, 'B', 'pl', 'middle')
-    text(mx + lead, yb + 12, 'E', 'pl', 'middle')
-    text(mx + 6, yb - 20, 'C', 'pl')
-    text(max(xb, xe) + 14, yb - 5, 'Q1', 'smdl')
-    x0, y0 = xy('bottom', COLS - 1, ROWS - 1)
-    text(x0 - 0.8 * P, y0 + 2.4 * P, 'C1, C2 — 100 нФ · C3, C4 — 10 нФ NP0 · R5 — 100 кОм 1 % · R7 — 1 кОм · '
-         'R8, R9 — 4,7 кОм · Q1 — MMBT3904', 's')
-    for w in wires:
+        w, h = (18, 10) if ya == yb else (10, 18)
+        add(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="1.5" '
+            f'class="{"smd opt" if optional else "smd"}"/>')
+        if ya == yb:
+            text(cx, cy - 8, name, 'pn', 'middle')
+        else:
+            text(cx + 8, cy + 3, name, 'pn')
+    for name, value, (pk, _), (pa, _) in L.diodes:
+        (xk, yk), (xa, ya) = xy('bottom', *pk), xy('bottom', *pa)
+        cx, cy = (xk + xa) / 2, (yk + ya) / 2
+        vertical = xk == xa
+        w, h = (14, 34) if vertical else (34, 14)
+        add(f'<rect x="{cx - w / 2:.1f}" y="{cy - h / 2:.1f}" width="{w}" height="{h}" rx="1.5" class="sot"/>')
+        bx, by = (cx - w / 2, yk + (5 if yk < ya else -9)) if vertical else (xk + (5 if xk < xa else -9), cy - h / 2)
+        add(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{w if vertical else 4}" height="{4 if vertical else h}" '
+            f'class="band"/>')
+        text(cx + 11, min(yk, ya) - 4 if vertical else cy - 11, f'{name} {value}', 'smdl')
+    for name, q in L.sots.items():
+        sot('bottom', name, q)
+    for w in L.wires:
         wire_stub('bottom', *w)
-    row_letters('bottom')
+    row_numbers('bottom')
 
 
-def legend(y):
-    x = 200
-    items = [('#d23a2e', '5 В / 3,3 В'), ('#1d2125', 'GND'), ('#2f62b0', 'I²C'), ('#7a3fa6', 'NTC, A0–A1'),
-             ('#b0570e', 'кнопки и ручка, A2–A3'), ('#2e6b30', 'ключ SSR')]
-    for color, label in items:
-        add(f'<polyline points="{x},{y} {x + 34},{y}" class="trace" stroke="{color}"/>')
-        text(x + 44, y + 4, label, 's')
-        x += 64 + 7.2 * len(label)
-    x += 10
-    add(f'<rect x="{x}" y="{y - 5.5}" width="20" height="11" rx="1.5" class="smd"/>')
-    text(x + 28, y + 4, 'SMD 0805 под платой', 's')
-    x += 190
-    add(f'<rect x="{x}" y="{y - 5.5}" width="20" height="11" rx="1.5" class="smd opt"/>')
-    text(x + 28, y + 4, 'по месту: только если на модуле нет подтяжек', 's')
+def legend(x, y):
+    items = [('#d23a2e', '5 В / 3,3 В'), ('#e0703a', '+5 В катушек после JP1'), ('#6b7177', 'возврат катушек'),
+             ('#1d2125', 'GND'), ('#2f62b0', 'I²C'), ('#7a3fa6', 'NTC, A0–A1'), ('#b0570e', 'кнопки и ручка, A2–A3'),
+             ('#2e6b30', 'ключ SSR'), ('#0f7c86', 'GPIO5, затвор Q2')]
+    for i, (color, label) in enumerate(items):
+        xx, yy = x + (i % 5) * 238, y + (i // 5) * 22
+        add(f'<polyline points="{xx},{yy} {xx + 30},{yy}" class="trace" stroke="{color}"/>')
+        text(xx + 40, yy + 4, label, 's')
+    xx, yy = x + 4 * 238, y + 22
+    add(f'<polyline points="{xx},{yy} {xx + 30},{yy}" class="mtrace" stroke="{MAINS_C}"/>')
+    text(xx + 40, yy + 4, 'сеть: медь 1–1,5 мм²', 's')
+    yy = y + 48
+    add(f'<rect x="{x}" y="{yy - 5}" width="18" height="10" rx="1.5" class="smd"/>')
+    text(x + 26, yy + 4, 'SMD 0805 под платой', 's')
+    add(f'<rect x="{x + 238}" y="{yy - 5}" width="18" height="10" rx="1.5" class="smd opt"/>')
+    text(x + 264, yy + 4, 'по месту: если на модуле нет подтяжек', 's')
+    add(f'<rect x="{x + 600}" y="{yy - 7}" width="30" height="14" class="mains" rx="2"/>')
+    text(x + 638, yy + 4, 'сетевая зона. Красное кольцо — снять медь', 's')
+
+
+def terminal_table(x, y):
+    text(x, y, 'Клеммники 5,08 мм, вертикальные, с ответной вилкой', 'h3')
+    for i, name in enumerate(L.terminals):
+        t = L.terminals[name]
+        yy = y + 22 + i * 18
+        rest = ' · '.join(f'{j + 1} — {lab}' for j, lab in enumerate(t['labels']))
+        text(x, yy, f'{name}:', 's b')
+        text(x + 34, yy, rest, 's')
 
 
 def tap_inset(x, y):
@@ -381,83 +314,118 @@ def tap_inset(x, y):
 
 def notes(x, y):
     text(x, y, 'Порядок сборки', 'h3')
+    q1, q2 = L.sots['Q1']['pads'][2][0], L.sots['Q2']['pads'][2][0]
     lines = [
-        '1. Под платой: SMD 0805 и Q1, затем перемычки. Длинные ряды — лужёным проводом 0,5 мм с пайкой к каждому',
-        f'    пятаку, короткие — каплей припоя. Q1: B и E на соседние пятаки, вывод C каплей на пятак {ref(*Q1["C"][0])}.',
-        '2. Сверху: гребёнка X3, затем ADS1115 и ISO1540 на своих штырях.',
-        f'3. Провода жгутов сверху в отверстия столбцов {wires[0][1] + 1} и {wires[-1][1] + 1}, у края закрепить стяжкой.',
-        f'4. Столбцы {BARRIER[0] + 1}–{BARRIER[1] + 1} под изолятором не трогать. Прозвонить: цепи слева и справа '
-        'от барьера',
-        '    не соединены, 5 В и GND каждой стороны не замкнуты.',
+        f'1. Снять {len(L.stripped_pads())} медных колец по CSV, включая кольца на краях. Отверстия реле и клеммников — 1,5 мм.',
+        f'2. Снизу: SMD 0805, D1, Q1 и Q2. Вывод 3: Q1 — {ref(*q1)}, Q2 — {ref(*q2)}. W2 E6–E10 и W3 B1–C11 — изолированные провода.',
+        '    длинные — лужёным проводом 0,5 мм с пайкой к каждому пятаку, сетевые — медной жилой 1–1,5 мм².',
+        '3. Сверху: гребёнки X3, X4, JP1, модули ADS1115 и ISO1540, затем K1, K2 и клеммники X5–X7.',
+        f'4. Провода жгутов сверху в отверстия столбцов {L.col_name(L.wires[0][1])} и {L.col_name(L.wires[-1][1])}, у края закрепить стяжкой.',
+        '5. Прозвонить: стороны барьера не соединены, клеммники',
+        '    X5–X7 не соединены ни с одной низковольтной цепью, 5 В и GND каждой стороны не замкнуты.',
     ]
     for i, s in enumerate(lines):
         text(x, y + 24 + 17 * i, s, 's')
 
 
 def render():
-    errors, owner = verify()
+    errors, _, _ = L.verify()
     if errors:
         sys.exit('layout check failed:\n  ' + '\n  '.join(errors))
     add(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" '
-        'aria-label="Макетная плата отвода NTC 21 на 15 отверстий: слева ADS1115 и входы со штатной платы, в центре '
-        'изолятор ISO1540 с барьером, справа гребёнка к J18 и NPN-ключ SSR на J10; вид сверху и зеркальный вид '
-        'снизу с перемычками и SMD.">')
+        f'aria-label="Макетная плата отвода NTC и реле переключения {COLS} на {ROWS} отверстий: вверху слева ADS1115 и '
+        'входы со штатной платы, в центре изолятор ISO1540 с барьером, справа гребёнка к J18, ключ SSR на J10 и '
+        'драйвер реле на GPIO5; внизу сетевая зона с реле K1, K2 и клеммниками X5–X7; вид сверху и зеркальный вид '
+        'снизу.">')
     add('''<style>
 .t{font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
 .s{font:11px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.b{font-weight:700}
+.tw{font:10px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff}
 .tiny{font:10px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#3b4046}
-.idx{font:9.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#6b7177}
+.idx{font:9px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#6b7177}
 .pl{font:700 8.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.pn{font:700 7.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
 .plw{font:700 8.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff}
-.smdl{font:700 11px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.smdl{font:700 10.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
 .halo{fill:#fff;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
-.ref{font:700 8px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
 .mod{font:700 13px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff}
 .h1{font:700 21px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
-.h2{font:700 15px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
-.zl{font:700 12px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.h2{font:700 14px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
 .h3{font:700 13px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.zl{font:700 11px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.zt{font:700 9.5px "Helvetica Neue",Helvetica,Arial,sans-serif}
 .bg{fill:#fff}
-.pcb{fill:#e3ecd9;stroke:#5d7a4a;stroke-width:1.5}
+.pcb{fill:#e9e4cf;stroke:#8a7d4a;stroke-width:1.5}
+.mains{fill:#f6d9d3;stroke:#c0503f;stroke-width:1;stroke-dasharray:6 3;opacity:.85}
 .pad{fill:#e2c48a;stroke:#a8843f;stroke-width:.8}
-.drill{fill:#fff}
+.stripped{fill:none;stroke:#c0503f;stroke-width:1.6}
+.insulated{fill:none;stroke:#5b4199;stroke-width:4;stroke-dasharray:7 3}
+.drill{fill:#fff;stroke:#b9b29a;stroke-width:.6}
 .gap{fill:#e8def3;stroke:#7a5aa6;stroke-width:1;stroke-dasharray:5 3;opacity:.9}
 .ads{fill:#3d5a80;stroke:#22344d;stroke-width:1.2;opacity:.82}
 .iso{fill:#5b4a7a;stroke:#33284a;stroke-width:1.2;opacity:.8}
+.relay{fill:#2c3034;stroke:#111;stroke-width:1.2;opacity:.86}
+.term{fill:#4f9e68;stroke:#2c5c3b;stroke-width:1.2;opacity:.85}
 .hdr{fill:#2c3034;stroke:#111;stroke-width:1}
+.cap{fill:#111;stroke:#000;stroke-width:1;opacity:.85}
 .pin{fill:#c9a227;stroke:#5c4a10;stroke-width:.8}
+.rpin{fill:#d9dcdf;stroke:#5f6468;stroke-width:.8}
 .joint{fill:#b9bdc1;stroke:#6f757a;stroke-width:1}
-.trace{fill:none;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;opacity:.78}
+.trace{fill:none;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
+.mtrace{fill:none;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .wire{fill:none;stroke-width:3;stroke-linecap:round}
 .dup{fill:none;stroke:#6b7177;stroke-width:2;stroke-dasharray:4 3}
 .smd{fill:#f4f1ea;stroke:#1d2125;stroke-width:1.3}
 .opt{stroke-dasharray:3 2;fill:#fff}
 .sot{fill:#2c3034}
+.band{fill:#d9dcdf}
 .lead{fill:#b9bdc1;stroke:#6f757a;stroke-width:.6}
 .blob{fill:none;stroke:#9aa0a6;stroke-width:5;stroke-linecap:round}
 .shrink{fill:#2c3034;opacity:.25;stroke:#2c3034}
 .stock{fill:#efe8dc;stroke:#6b5a3e;stroke-width:1.4}
 </style>''')
     add(f'<rect x="0" y="0" width="{W}" height="{H}" class="bg"/>')
-    text(30, 40, 'Отвод NTC: раскладка на макетной плате 2,54 мм', 'h1')
-    text(30, 64, f'Прототип, не собран. Занято {COLS} × {ROWS} отверстий ({COLS * 2.54:.0f} × {ROWS * 2.54:.0f} мм), '
-         'плата с отдельными пятаками, например 5 × 7 см. Буква — ряд, число — столбец, как на виде сверху.', 't')
+    text(30, 40, 'Отвод NTC и реле переключения: раскладка на макетной плате 2,54 мм', 'h1')
+    text(30, 64, f'Контур {L.WIDTH_MM:.2f} × {L.HEIGHT_MM:.2f} мм. Резать между отверстиями. '
+         'Ряд 0, ряды 26–27 и столбец W входят в контур.', 't')
+    text(30, 82, 'По виду снизу снять медь в отмеченных отверстиях, сверяясь с CSV. '
+         'W2 и W3 — изолированные провода на стороне пайки.', 't')
     top_view()
-    bottom_view(owner)
-    legend(580)
-    tap_inset(200, 635)
-    notes(900, 635)
+    bottom_view()
+    legend(60, 900)
+    terminal_table(60, 975)
+    tap_inset(60, 1060)
+    notes(930, 975)
     add('</svg>')
     return '\n'.join(o) + '\n'
 
 
-ap = argparse.ArgumentParser(description=__doc__)
-ap.add_argument('--check', action='store_true', help='fail if the layout is broken or the committed SVG is stale')
-svg = render()
-if ap.parse_args().check:
-    if not OUT.exists() or OUT.read_text() != svg:
-        sys.exit(f'{OUT.relative_to(REPO)} is stale: run tools/build_ntc_tap_perfboard_svg.py')
-    print(f'PASS {OUT.relative_to(REPO)}: nets connected, no shorts, barrier {CS - CI} pitches')
-else:
-    OUT.write_text(svg)
-    print('written', OUT.relative_to(REPO))
+
+def removal_csv():
+    contents = io.StringIO(newline='')
+    writer = csv.writer(contents, lineterminator='\n')
+    writer.writerow(['Отверстие (вид сверху)', 'Столбец', 'Ряд', 'Краевой ряд или столбец'])
+    for c, r in sorted(L.stripped_pads(), key=lambda p: (p[1], p[0])):
+        writer.writerow([ref(c, r), L.col_name(c), r + 1,
+                         'да' if c == L.EDGE_COL or not 0 <= r < L.ROWS else ''])
+    return contents.getvalue()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--check', action='store_true', help='fail on a stale SVG or copper removal CSV')
+    check = parser.parse_args().check
+    for path, contents in ((OUT, render()), (COPPER_CSV, removal_csv())):
+        if check:
+            if not path.exists() or path.read_text() != contents:
+                sys.exit(f'{path.relative_to(REPO)} is stale: run tools/build_ntc_tap_perfboard_svg.py')
+            print(f'PASS {path.relative_to(REPO)}')
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(contents)
+            print('written', path.relative_to(REPO))
+
+
+if __name__ == '__main__':
+    main()

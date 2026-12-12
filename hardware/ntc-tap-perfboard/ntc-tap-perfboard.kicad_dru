@@ -1,0 +1,27 @@
+(version 1)
+# A perfboard hole is drilled through its own pad and the links run over holes of their net.
+(rule "perfboard holes"
+ (condition "A.Pad_Type == 'NPTH, mechanical' || B.Pad_Type == 'NPTH, mechanical'")
+ (constraint hole_clearance (min 0mm))
+ (severity ignore))
+# Mains: relay contacts, terminal blocks and their links. Everything else on the board is low voltage.
+(rule "mains to low voltage"
+ (condition "A.NetClass == 'Mains' && (B.NetClass == 'Stock' || B.NetClass == 'Compact')")
+ (constraint clearance (min 10.60mm)))
+(rule "between mains nets"
+ (condition "A.NetClass == 'Mains' && B.NetClass == 'Mains'")
+ (constraint clearance (min 2.98mm)))
+# Floating pads have no net. The layout and the generated board are both checked
+# for shortest paths through these pads, including all edge holes.
+(rule "floating grid pads"
+ (condition "A.NetName == '' || B.NetName == ''")
+ (constraint clearance (min 0.3mm)))
+# A cut midway between the rows leaves 0.27 mm at the retained edge islands.
+# All connected copper still uses the board's 0.50 mm edge rule.
+(rule "floating grid pads at the cut"
+ (condition "(A.Type == 'Pad' && A.NetName == '') || (B.Type == 'Pad' && B.NetName == '')")
+ (constraint edge_clearance (min 0.25mm)))
+# Stock-board side and Compact side meet only across the ISO1540 barrier.
+(rule "stock side to Compact side"
+ (condition "A.NetClass == 'Stock' && B.NetClass == 'Compact'")
+ (constraint clearance (min 10.60mm)))
