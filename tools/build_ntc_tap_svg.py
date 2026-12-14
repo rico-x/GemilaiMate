@@ -149,12 +149,14 @@ text(52, 1038, 'клапан — штатно', 's mut')
 # ---------------------------------------------------------------- tap plate on the stock side
 rect(272, 196, 270, 396, 'plate', 6)
 text(282, 584, 'плата отвода: всё на 5 В и GND PCB-D', 'tiny red')
-line([SP['5v'], (292, 215)], 'v5')
-line([SP['gnd'], (292, 235)], 'gnd')
-text(296, 219, '+5V', 's b')
-text(296, 239, 'GND', 's b')
-text(326, 219, '— питание всей платы отвода', 'tiny')
-text(326, 239, '  (на схеме — метки +5V и GND)', 'tiny')
+line([SP['5v'], (300, 215)], 'v5')
+resistor(300, 215, '22 Ом')  # at the tap point: limits a short in the harness or on the perfboard
+line([(334, 215), (346, 215)], 'v5')
+line([SP['gnd'], (346, 235)], 'gnd')
+text(350, 219, '+5V', 's b')
+text(350, 239, 'GND', 's b')
+text(378, 219, '— питание платы отвода', 'tiny')
+text(378, 239, '(на схеме — метки +5V, GND)', 'tiny')
 
 # panel taps: 100 kOhm at the branch point, 10 nF at the ADC input
 def cap_to_gnd(x, y, label, left=False):

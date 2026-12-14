@@ -1,0 +1,483 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1850 1190" width="1850" height="1190" role="img" aria-label="Монтаж отвода NTC и реле в Gemilai 3007: что куда подключается, этапы A–H и проверки. Отводы логики штатной платы через резисторы у точки отвода идут на макетку, макетка — на Compact. Датчик давления на тройнике после помпы. Сеть после выключателя питает блок 5 В, RobotDyn и SSR клапана. Помпа и клапан идут через K1 на макетке, SSR нагрева стоит в разрыве H2 → ТЭН, K2 шунтирует его.">
+<style>
+.s{font:11.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.b{font-weight:700}
+.tiny{font:10.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#2f343a}
+.pn{font:700 9.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.pnw{font:700 9.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff}
+.bdg{font:700 9.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff}
+.flag{font:700 9.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff}
+.h1{font:700 21px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.h2{font:700 16px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.h3{font:700 12.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.t{font:12px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#1d2125}
+.zl{font:700 11.5px "Helvetica Neue",Helvetica,Arial,sans-serif}
+.bg{fill:#fff}
+.zone-stock{fill:#f6f1e7;stroke:#c9b48e;stroke-width:1.2}
+.zone-panel{fill:#f5f7f9;stroke:#c3cad1;stroke-width:1.2}
+.stock{fill:#efe8dc;stroke:#6b5a3e;stroke-width:1.4}
+.new{fill:#fff;stroke:#1d2125;stroke-width:1.4}
+.mod{fill:#fff;stroke:#5f666d;stroke-width:1.2}
+.board{fill:#1f6b4a;stroke:#0d3d29;stroke-width:1.2}
+.sw{font:11.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#fff}
+.tw{font:10.5px "Helvetica Neue",Helvetica,Arial,sans-serif;fill:#e6f2ec}
+.pb{fill:#fbeeee;stroke:#a5463a;stroke-width:1.4}
+.pb-stock{fill:#f7f3fb;stroke:#a5463a;stroke-width:1.4;stroke-dasharray:5 3}
+.res{fill:#f4f1ea;stroke:#1d2125;stroke-width:1.2}
+.pin{fill:#c9a227;stroke:#5c4a10}
+.dot{fill:#1d2125}
+.fuse{fill:#fff;stroke:#9b2d20;stroke-width:1.6}
+.tee{fill:#fff;stroke:#1c86a8;stroke-width:2}
+.fl{fill:#c0392b}
+.fn{fill:#1f4fbf}
+.halo{fill:none;stroke:#fff;stroke-width:7;stroke-linejoin:round}
+.acl{fill:none;stroke:#c0392b;stroke-width:2.6;stroke-linejoin:round}
+.acn{fill:none;stroke:#1f4fbf;stroke-width:2.6;stroke-linejoin:round}
+.ld{fill:none;stroke:#8e2a1e;stroke-width:3;stroke-linejoin:round}
+.lv{fill:none;stroke:#b0602a;stroke-width:2;stroke-linejoin:round}
+.gndw{fill:none;stroke:#1d2125;stroke-width:2;stroke-linejoin:round}
+.lvn{fill:none;stroke:#5f666d;stroke-width:2;stroke-linejoin:round}
+.hn{fill:none;stroke:#2a6bcf;stroke-width:4;stroke-linejoin:round}
+.water{fill:none;stroke:#1c86a8;stroke-width:3;stroke-linejoin:round;stroke-dasharray:7 4}
+.keep{fill:none;stroke:#9aa0a6;stroke-width:2.4;stroke-dasharray:4 3}
+</style>
+<rect x="0" y="0" width="1850" height="1190" class="bg"/>
+<text x="30.0" y="40.0" class="h1" text-anchor="start">Монтаж отвода NTC и реле в Gemilai 3007: что куда подключается, порядок и проверки</text>
+<text x="30.0" y="64.0" class="t" text-anchor="start">Прототип, не собран. Буква — этап монтажа, число — пункт таблицы вмешательств в документе. Блоки расположены условно, контакты — по таблице подключения.</text>
+<rect x="30" y="84" width="260" height="1086" rx="8" class="zone-stock"/>
+<text x="44.0" y="104.0" class="zl" text-anchor="start" fill="#6b5a3e">МАШИНА · ШТАТНОЕ</text>
+<rect x="48" y="112" width="224" height="46" rx="5" class="stock"/>
+<text x="160.0" y="130.0" class="s b" text-anchor="middle">Сеть 230 В</text>
+<text x="160.0" y="144.0" class="tiny" text-anchor="middle">вилка → выключатель → защита машины</text>
+<polyline points="160.0,158.0 160.0,172.0" class="halo"/>
+<polyline points="160.0,158.0 160.0,172.0" class="keep"/>
+<text x="166.0" y="168.0" class="tiny" text-anchor="start">штатно</text>
+<polyline points="272.0,126.0 318.0,126.0" class="halo"/>
+<polyline points="272.0,126.0 318.0,126.0" class="acl"/>
+<polyline points="272.0,144.0 318.0,144.0" class="halo"/>
+<polyline points="272.0,144.0 318.0,144.0" class="acn"/>
+<path d="M318 119 h18 l7 7 l-7 7 h-18 z" class="fl"/>
+<text x="328.0" y="130.0" class="flag" text-anchor="middle">L</text>
+<path d="M318 137 h18 l7 7 l-7 7 h-18 z" class="fn"/>
+<text x="328.0" y="148.0" class="flag" text-anchor="middle">N</text>
+<circle cx="366" cy="135" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="366.0" y="138.6" class="bdg" text-anchor="middle">D4</text>
+<text x="384.0" y="131.0" class="tiny" text-anchor="start">точка подключения к сети:</text>
+<text x="384.0" y="143.0" class="tiny" text-anchor="start">L, N после выключателя и защиты</text>
+<rect x="48" y="172" width="202" height="688" rx="5" class="stock"/>
+<text x="149.0" y="190.0" class="s b" text-anchor="middle">Штатная плата Gemilai</text>
+<text x="149.0" y="204.0" class="tiny" text-anchor="middle">YZ-CRM3007H-P</text>
+<text x="149.0" y="216.0" class="tiny" text-anchor="middle">плата и прошивка не меняются</text>
+<circle cx="232" cy="190" r="11" fill="#5f666d" stroke="#fff" stroke-width="1.6"/>
+<text x="232.0" y="193.6" class="bdg" text-anchor="middle">A</text>
+<text x="242.0" y="244.0" class="tiny b" text-anchor="end">PCB-D +5V</text>
+<rect x="246.5" y="236.5" width="7" height="7" class="pin"/>
+<text x="242.0" y="266.0" class="tiny b" text-anchor="end">PCB-D GND</text>
+<rect x="246.5" y="258.5" width="7" height="7" class="pin"/>
+<text x="242.0" y="314.0" class="tiny b" text-anchor="end">PCB-C.2 кнопки</text>
+<rect x="246.5" y="306.5" width="7" height="7" class="pin"/>
+<text x="242.0" y="364.0" class="tiny b" text-anchor="end">SW ручка пара</text>
+<rect x="246.5" y="356.5" width="7" height="7" class="pin"/>
+<text x="242.0" y="414.0" class="tiny b" text-anchor="end">NTC1 бойлер</text>
+<rect x="246.5" y="406.5" width="7" height="7" class="pin"/>
+<text x="242.0" y="464.0" class="tiny b" text-anchor="end">NTC2 термоблок</text>
+<rect x="246.5" y="456.5" width="7" height="7" class="pin"/>
+<text x="242.0" y="644.0" class="tiny b" text-anchor="end">выход помпы</text>
+<rect x="246.5" y="636.5" width="7" height="7" class="pin"/>
+<text x="242.0" y="724.0" class="tiny b" text-anchor="end">выход клапана</text>
+<rect x="246.5" y="716.5" width="7" height="7" class="pin"/>
+<text x="242.0" y="784.0" class="tiny b" text-anchor="end">H2 нагрев бойлера</text>
+<rect x="246.5" y="776.5" width="7" height="7" class="pin"/>
+<circle cx="78" cy="530" r="12.5" fill="#7d3c98" stroke="#fff" stroke-width="1.6"/>
+<text x="78.0" y="533.6" class="bdg" text-anchor="middle">F11</text>
+<text x="96.0" y="526.0" class="tiny" text-anchor="start">уставка H‑1 выше</text>
+<text x="96.0" y="538.0" class="tiny" text-anchor="start">рабочей GemilaiMate</text>
+<text x="60.0" y="806.0" class="tiny" text-anchor="start">H1, пар, термоблок,</text>
+<text x="60.0" y="818.0" class="tiny" text-anchor="start">прочие клапаны, PE,</text>
+<text x="60.0" y="830.0" class="tiny" text-anchor="start">термовыключатели —</text>
+<text x="60.0" y="842.0" class="tiny" text-anchor="start">без изменений</text>
+<text x="60.0" y="886.0" class="tiny" text-anchor="start">Y — Y-переходник у разъёма.</text>
+<text x="60.0" y="902.0" class="tiny" text-anchor="start">PCB-C, SW, PCB-D: как</text>
+<text x="60.0" y="914.0" class="tiny" text-anchor="start">отвести без пайки к плате,</text>
+<text x="60.0" y="926.0" class="tiny" text-anchor="start">не определено.</text>
+<text x="60.0" y="956.0" class="tiny" text-anchor="start">Резисторы — у точки отвода.</text>
+<polyline points="250.0,240.0 380.0,240.0" class="halo"/>
+<polyline points="250.0,240.0 380.0,240.0" class="lv"/>
+<rect x="272" y="234" width="30" height="12" rx="2" class="res"/>
+<text x="287.0" y="231.0" class="tiny" text-anchor="middle">22 Ом</text>
+<circle cx="342" cy="229" r="11" fill="#2e8540" stroke="#fff" stroke-width="1.6"/>
+<text x="342.0" y="232.6" class="bdg" text-anchor="middle">B9</text>
+<text x="386.0" y="244.0" class="pn" text-anchor="start">L3</text>
+<polyline points="250.0,262.0 380.0,262.0" class="halo"/>
+<polyline points="250.0,262.0 380.0,262.0" class="gndw"/>
+<text x="386.0" y="266.0" class="pn" text-anchor="start">L5</text>
+<polyline points="250.0,310.0 380.0,310.0" class="halo"/>
+<polyline points="250.0,310.0 380.0,310.0" class="lv"/>
+<rect x="272" y="304" width="30" height="12" rx="2" class="res"/>
+<text x="287.0" y="301.0" class="tiny" text-anchor="middle">100 кОм</text>
+<circle cx="342" cy="310" r="11" fill="#2e8540" stroke="#fff" stroke-width="1.6"/>
+<text x="342.0" y="313.6" class="bdg" text-anchor="middle">B7</text>
+<text x="386.0" y="314.0" class="pn" text-anchor="start">P3</text>
+<polyline points="250.0,360.0 380.0,360.0" class="halo"/>
+<polyline points="250.0,360.0 380.0,360.0" class="lv"/>
+<rect x="272" y="354" width="30" height="12" rx="2" class="res"/>
+<text x="287.0" y="351.0" class="tiny" text-anchor="middle">100 кОм</text>
+<circle cx="342" cy="360" r="11" fill="#2e8540" stroke="#fff" stroke-width="1.6"/>
+<text x="342.0" y="363.6" class="bdg" text-anchor="middle">B8</text>
+<text x="386.0" y="364.0" class="pn" text-anchor="start">Q3</text>
+<polyline points="250.0,410.0 380.0,410.0" class="halo"/>
+<polyline points="250.0,410.0 380.0,410.0" class="lv"/>
+<text x="262.0" y="405.0" class="tiny b" text-anchor="middle">Y</text>
+<rect x="272" y="404" width="30" height="12" rx="2" class="res"/>
+<text x="287.0" y="401.0" class="tiny" text-anchor="middle">10 кОм</text>
+<circle cx="342" cy="410" r="11" fill="#2e8540" stroke="#fff" stroke-width="1.6"/>
+<text x="342.0" y="413.6" class="bdg" text-anchor="middle">B5</text>
+<text x="386.0" y="414.0" class="pn" text-anchor="start">N3</text>
+<polyline points="250.0,460.0 380.0,460.0" class="halo"/>
+<polyline points="250.0,460.0 380.0,460.0" class="lv"/>
+<text x="262.0" y="455.0" class="tiny b" text-anchor="middle">Y</text>
+<rect x="272" y="454" width="30" height="12" rx="2" class="res"/>
+<text x="287.0" y="451.0" class="tiny" text-anchor="middle">10 кОм</text>
+<circle cx="342" cy="460" r="11" fill="#2e8540" stroke="#fff" stroke-width="1.6"/>
+<text x="342.0" y="463.6" class="bdg" text-anchor="middle">B6</text>
+<text x="386.0" y="464.0" class="pn" text-anchor="start">O3</text>
+<text x="342.0" y="278.0" class="tiny" text-anchor="middle">GND</text>
+<rect x="380" y="210" width="340" height="590" rx="6" class="pb"/>
+<rect x="380" y="210" width="340" height="300" rx="6" class="pb-stock"/>
+<text x="550.0" y="228.0" class="s b" text-anchor="middle">Макетка отвода и реле</text>
+<text x="550.0" y="242.0" class="tiny" text-anchor="middle">5 × 7 см, 18 × 24 · готовится и проверяется до монтажа</text>
+<text x="712.0" y="500.0" class="tiny" text-anchor="end">сторона штатной платы: как под сетью</text>
+<rect x="430" y="280" width="110" height="52" rx="5" class="mod"/>
+<text x="485.0" y="298.0" class="s b" text-anchor="middle">ADS1115</text>
+<text x="485.0" y="312.0" class="tiny" text-anchor="middle">0x48, A0–A3</text>
+<rect x="580" y="280" width="110" height="52" rx="5" class="mod"/>
+<text x="635.0" y="298.0" class="s b" text-anchor="middle">ISO1540</text>
+<text x="635.0" y="312.0" class="tiny" text-anchor="middle">развязка I²C</text>
+<polyline points="540.0,306.0 580.0,306.0" class="halo"/>
+<polyline points="540.0,306.0 580.0,306.0" class="lvn"/>
+<rect x="430" y="560" width="120" height="52" rx="5" class="mod"/>
+<text x="490.0" y="578.0" class="s b" text-anchor="middle">K1 G2RL-2</text>
+<text x="490.0" y="592.0" class="tiny" text-anchor="middle">помпа и клапан</text>
+<rect x="580" y="560" width="120" height="52" rx="5" class="mod"/>
+<text x="640.0" y="578.0" class="s b" text-anchor="middle">K2 G2RL-1-E</text>
+<text x="640.0" y="592.0" class="tiny" text-anchor="middle">шунт SSR нагрева</text>
+<text x="550.0" y="640.0" class="tiny" text-anchor="middle">ключ SSR, драйвер катушек, JP1</text>
+<text x="550.0" y="652.0" class="tiny" text-anchor="middle">катушки выключены — нагрузки у штатной платы</text>
+<text x="712.0" y="528.0" class="tiny" text-anchor="end">сеть 230 В</text>
+<rect x="376.5" y="636.5" width="7" height="7" class="pin"/>
+<text x="386.0" y="634.0" class="pn" text-anchor="start">X5.1</text>
+<rect x="376.5" y="716.5" width="7" height="7" class="pin"/>
+<text x="386.0" y="714.0" class="pn" text-anchor="start">X6.1</text>
+<rect x="716.5" y="296.5" width="7" height="7" class="pin"/>
+<text x="714.0" y="294.0" class="pn" text-anchor="end">X3, X4</text>
+<rect x="716.5" y="436.5" width="7" height="7" class="pin"/>
+<text x="714.0" y="434.0" class="pn" text-anchor="end">J10</text>
+<rect x="716.5" y="636.5" width="7" height="7" class="pin"/>
+<text x="714.0" y="634.0" class="pn" text-anchor="end">X5.3</text>
+<rect x="716.5" y="716.5" width="7" height="7" class="pin"/>
+<text x="714.0" y="714.0" class="pn" text-anchor="end">X6.3</text>
+<rect x="416.5" y="796.5" width="7" height="7" class="pin"/>
+<text x="420.0" y="790.0" class="pn" text-anchor="middle">X5.2</text>
+<rect x="496.5" y="796.5" width="7" height="7" class="pin"/>
+<text x="500.0" y="790.0" class="pn" text-anchor="middle">X6.2</text>
+<rect x="596.5" y="796.5" width="7" height="7" class="pin"/>
+<text x="600.0" y="790.0" class="pn" text-anchor="middle">X7.1</text>
+<rect x="646.5" y="796.5" width="7" height="7" class="pin"/>
+<text x="650.0" y="790.0" class="pn" text-anchor="middle">SSR±</text>
+<rect x="696.5" y="796.5" width="7" height="7" class="pin"/>
+<text x="700.0" y="790.0" class="pn" text-anchor="middle">X7.2</text>
+<rect x="790" y="210" width="170" height="310" rx="5" class="board"/>
+<text x="875.0" y="228.0" class="sw b" text-anchor="middle">Compact 0.3.1</text>
+<text x="875.0" y="242.0" class="tw" text-anchor="middle">ESP32-S3</text>
+<text x="875.0" y="254.0" class="tw" text-anchor="middle">питание только своё, J4</text>
+<rect x="786.5" y="296.5" width="7" height="7" class="pin"/>
+<text x="797.0" y="304.0" class="pnw" text-anchor="start">J18</text>
+<rect x="786.5" y="436.5" width="7" height="7" class="pin"/>
+<text x="797.0" y="444.0" class="pnw" text-anchor="start">J10</text>
+<rect x="956.5" y="266.5" width="7" height="7" class="pin"/>
+<text x="953.0" y="274.0" class="pnw" text-anchor="end">J6</text>
+<rect x="926.5" y="206.5" width="7" height="7" class="pin"/>
+<text x="924.0" y="204.0" class="pn" text-anchor="end">J4</text>
+<rect x="826.5" y="516.5" width="7" height="7" class="pin"/>
+<text x="830.0" y="512.0" class="pnw" text-anchor="middle">J8</text>
+<rect x="931.5" y="516.5" width="7" height="7" class="pin"/>
+<text x="935.0" y="512.0" class="pnw" text-anchor="middle">J9</text>
+<polyline points="720.0,300.0 790.0,300.0" class="halo"/>
+<polyline points="720.0,300.0 790.0,300.0" class="hn"/>
+<circle cx="755" cy="300" r="11" fill="#2e8540" stroke="#fff" stroke-width="1.6"/>
+<text x="755.0" y="303.6" class="bdg" text-anchor="middle">B</text>
+<text x="755.0" y="322.0" class="tiny" text-anchor="middle">I²C,</text>
+<text x="755.0" y="333.0" class="tiny" text-anchor="middle">3V3, GND,</text>
+<text x="755.0" y="344.0" class="tiny" text-anchor="middle">GPIO5</text>
+<polyline points="720.0,440.0 790.0,440.0" class="halo"/>
+<polyline points="720.0,440.0 790.0,440.0" class="hn"/>
+<circle cx="755" cy="440" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="755.0" y="443.6" class="bdg" text-anchor="middle">D</text>
+<text x="755.0" y="462.0" class="tiny" text-anchor="middle">5 В, GND,</text>
+<text x="755.0" y="473.0" class="tiny" text-anchor="middle">нагрев</text>
+<rect x="1010" y="120" width="120" height="60" rx="5" class="new"/>
+<text x="1070.0" y="138.0" class="s b" text-anchor="middle">Блок 5 В</text>
+<text x="1070.0" y="152.0" class="tiny" text-anchor="middle">изолированный, 2 А</text>
+<polyline points="1010.0,150.0 930.0,150.0 930.0,210.0" class="halo"/>
+<polyline points="1010.0,150.0 930.0,150.0 930.0,210.0" class="hn"/>
+<circle cx="970" cy="150" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="970.0" y="153.6" class="bdg" text-anchor="middle">D</text>
+<text x="900.0" y="180.0" class="tiny" text-anchor="end">этап B: внешний адаптер</text>
+<polyline points="1130.0,140.0 1150.0,140.0" class="halo"/>
+<polyline points="1130.0,140.0 1150.0,140.0" class="acl"/>
+<rect x="1150" y="135" width="16" height="10" rx="2" class="fuse"/>
+<text x="1158.0" y="130.0" class="tiny b" text-anchor="middle">T2A</text>
+<polyline points="1166.0,140.0 1180.0,140.0" class="halo"/>
+<polyline points="1166.0,140.0 1180.0,140.0" class="acl"/>
+<path d="M1180 133 h18 l7 7 l-7 7 h-18 z" class="fl"/>
+<text x="1190.0" y="144.0" class="flag" text-anchor="middle">L</text>
+<polyline points="1130.0,162.0 1180.0,162.0" class="halo"/>
+<polyline points="1130.0,162.0 1180.0,162.0" class="acn"/>
+<path d="M1180 155 h18 l7 7 l-7 7 h-18 z" class="fn"/>
+<text x="1190.0" y="166.0" class="flag" text-anchor="middle">N</text>
+<circle cx="1222" cy="151" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="1222.0" y="154.6" class="bdg" text-anchor="middle">D4</text>
+<rect x="1010" y="240" width="120" height="60" rx="5" class="new"/>
+<text x="1070.0" y="258.0" class="s b" text-anchor="middle">Датчик давления</text>
+<text x="1070.0" y="272.0" class="tiny" text-anchor="middle">XDB401, G1/4</text>
+<polyline points="1010.0,270.0 960.0,270.0" class="halo"/>
+<polyline points="1010.0,270.0 960.0,270.0" class="hn"/>
+<circle cx="985" cy="270" r="11" fill="#1c86a8" stroke="#fff" stroke-width="1.6"/>
+<text x="985.0" y="273.6" class="bdg" text-anchor="middle">C</text>
+<rect x="790" y="600" width="90" height="80" rx="5" class="new"/>
+<text x="835.0" y="618.0" class="s b" text-anchor="middle">RobotDyn</text>
+<text x="835.0" y="632.0" class="tiny" text-anchor="middle">диммер</text>
+<text x="835.0" y="644.0" class="tiny" text-anchor="middle">помпы</text>
+<rect x="890" y="600" width="90" height="80" rx="5" class="new"/>
+<text x="935.0" y="618.0" class="s b" text-anchor="middle">SSR клапана</text>
+<text x="935.0" y="632.0" class="tiny" text-anchor="middle">G3MB</text>
+<polyline points="830.0,520.0 830.0,600.0" class="halo"/>
+<polyline points="830.0,520.0 830.0,600.0" class="hn"/>
+<circle cx="830" cy="560" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="830.0" y="563.6" class="bdg" text-anchor="middle">D</text>
+<polyline points="935.0,520.0 935.0,600.0" class="halo"/>
+<polyline points="935.0,520.0 935.0,600.0" class="hn"/>
+<circle cx="935" cy="560" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="935.0" y="563.6" class="bdg" text-anchor="middle">D</text>
+<polyline points="812.0,680.0 812.0,694.0" class="halo"/>
+<polyline points="812.0,680.0 812.0,694.0" class="acl"/>
+<path d="M805 694 h14 v14 l-7 6 l-7 -6 z" class="fl"/>
+<text x="812.0" y="705.0" class="flag" text-anchor="middle">L</text>
+<polyline points="850.0,680.0 850.0,694.0" class="halo"/>
+<polyline points="850.0,680.0 850.0,694.0" class="acn"/>
+<path d="M843 694 h14 v14 l-7 6 l-7 -6 z" class="fn"/>
+<text x="850.0" y="705.0" class="flag" text-anchor="middle">N</text>
+<circle cx="870" cy="724" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="870.0" y="727.6" class="bdg" text-anchor="middle">D4</text>
+<polyline points="980.0,630.0 1000.0,630.0" class="halo"/>
+<polyline points="980.0,630.0 1000.0,630.0" class="acl"/>
+<path d="M1000 623 h18 l7 7 l-7 7 h-18 z" class="fl"/>
+<text x="1010.0" y="634.0" class="flag" text-anchor="middle">L</text>
+<circle cx="1044" cy="630" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="1044.0" y="633.6" class="bdg" text-anchor="middle">D4</text>
+<polyline points="250.0,640.0 380.0,640.0" class="halo"/>
+<polyline points="250.0,640.0 380.0,640.0" class="ld"/>
+<circle cx="318" cy="640" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="318.0" y="643.6" class="bdg" text-anchor="middle">E1</text>
+<polyline points="790.0,640.0 720.0,640.0" class="halo"/>
+<polyline points="790.0,640.0 720.0,640.0" class="ld"/>
+<text x="755.0" y="626.0" class="tiny" text-anchor="middle">LOAD</text>
+<circle cx="755" cy="640" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="755.0" y="643.6" class="bdg" text-anchor="middle">E1</text>
+<polyline points="250.0,720.0 380.0,720.0" class="halo"/>
+<polyline points="250.0,720.0 380.0,720.0" class="ld"/>
+<circle cx="318" cy="720" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="318.0" y="723.6" class="bdg" text-anchor="middle">E2</text>
+<polyline points="935.0,680.0 935.0,750.0 720.0,750.0 720.0,720.0" class="halo"/>
+<polyline points="935.0,680.0 935.0,750.0 720.0,750.0 720.0,720.0" class="ld"/>
+<text x="828.0" y="744.0" class="tiny" text-anchor="middle">OUT</text>
+<circle cx="790" cy="750" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="790.0" y="753.6" class="bdg" text-anchor="middle">E2</text>
+<rect x="370" y="880" width="100" height="52" rx="5" class="stock"/>
+<text x="420.0" y="898.0" class="s b" text-anchor="middle">Помпа</text>
+<text x="420.0" y="912.0" class="tiny" text-anchor="middle">N штатный</text>
+<rect x="475" y="880" width="95" height="52" rx="5" class="stock"/>
+<text x="522.5" y="898.0" class="s b" text-anchor="middle">Клапан</text>
+<text x="522.5" y="912.0" class="tiny" text-anchor="middle">пролива</text>
+<text x="522.5" y="924.0" class="tiny" text-anchor="middle">N штатный</text>
+<polyline points="420.0,800.0 420.0,880.0" class="halo"/>
+<polyline points="420.0,800.0 420.0,880.0" class="ld"/>
+<circle cx="420" cy="846" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="420.0" y="849.6" class="bdg" text-anchor="middle">E1</text>
+<polyline points="500.0,800.0 500.0,880.0" class="halo"/>
+<polyline points="500.0,800.0 500.0,880.0" class="ld"/>
+<circle cx="500" cy="846" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="500.0" y="849.6" class="bdg" text-anchor="middle">E2</text>
+<rect x="590" y="880" width="120" height="52" rx="5" class="new"/>
+<text x="650.0" y="898.0" class="s b" text-anchor="middle">SSR нагрева</text>
+<text x="650.0" y="912.0" class="tiny" text-anchor="middle">GSR2-1-25A</text>
+<text x="592.0" y="946.0" class="tiny" text-anchor="start">варистор параллельно 1/L1–2/T1</text>
+<polyline points="250.0,780.0 300.0,780.0 300.0,968.0 578.0,968.0 578.0,862.0 600.0,862.0" class="halo"/>
+<polyline points="250.0,780.0 300.0,780.0 300.0,968.0 578.0,968.0 578.0,862.0 600.0,862.0" class="ld"/>
+<circle cx="318" cy="780" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="318.0" y="783.6" class="bdg" text-anchor="middle">E3</text>
+<polyline points="600.0,800.0 600.0,880.0" class="halo"/>
+<polyline points="600.0,800.0 600.0,880.0" class="ld"/>
+<polyline points="700.0,800.0 700.0,880.0" class="halo"/>
+<polyline points="700.0,800.0 700.0,880.0" class="ld"/>
+<circle cx="600" cy="862" r="3.2" class="dot"/>
+<circle cx="700" cy="862" r="3.2" class="dot"/>
+<circle cx="600" cy="830" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="600.0" y="833.6" class="bdg" text-anchor="middle">E3</text>
+<circle cx="700" cy="830" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="700.0" y="833.6" class="bdg" text-anchor="middle">E3</text>
+<polyline points="650.0,800.0 650.0,880.0" class="halo"/>
+<polyline points="650.0,800.0 650.0,880.0" class="lvn"/>
+<circle cx="650" cy="846" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="650.0" y="849.6" class="bdg" text-anchor="middle">D</text>
+<text x="604.0" y="876.0" class="pn" text-anchor="start">1/L1</text>
+<text x="696.0" y="876.0" class="pn" text-anchor="end">2/T1</text>
+<rect x="790" y="880" width="110" height="52" rx="5" class="stock"/>
+<text x="845.0" y="898.0" class="s b" text-anchor="middle">ТЭН бойлера</text>
+<text x="845.0" y="912.0" class="tiny" text-anchor="middle">N штатный</text>
+<polyline points="700.0,862.0 845.0,862.0 845.0,880.0" class="halo"/>
+<polyline points="700.0,862.0 845.0,862.0 845.0,880.0" class="ld"/>
+<circle cx="770" cy="862" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="770.0" y="865.6" class="bdg" text-anchor="middle">E3</text>
+<text x="440.0" y="962.0" class="tiny" text-anchor="start">H2 → SSR → ТЭН</text>
+<text x="380.0" y="1000.0" class="tiny b" text-anchor="start">Гидравлика</text>
+<rect x="380" y="1010" width="70" height="34" rx="4" class="stock"/>
+<text x="415.0" y="1031.0" class="tiny b" text-anchor="middle">Бак</text>
+<rect x="490" y="1010" width="80" height="34" rx="4" class="stock"/>
+<text x="530.0" y="1031.0" class="tiny b" text-anchor="middle">Помпа</text>
+<rect x="700" y="1010" width="60" height="34" rx="4" class="stock"/>
+<text x="730.0" y="1031.0" class="tiny b" text-anchor="middle">OPV</text>
+<rect x="800" y="1010" width="80" height="34" rx="4" class="stock"/>
+<text x="840.0" y="1031.0" class="tiny b" text-anchor="middle">Бойлер</text>
+<polyline points="450.0,1027.0 490.0,1027.0" class="halo"/>
+<polyline points="450.0,1027.0 490.0,1027.0" class="water"/>
+<polyline points="570.0,1027.0 650.0,1027.0" class="halo"/>
+<polyline points="570.0,1027.0 650.0,1027.0" class="water"/>
+<polyline points="650.0,1027.0 700.0,1027.0" class="halo"/>
+<polyline points="650.0,1027.0 700.0,1027.0" class="water"/>
+<polyline points="760.0,1027.0 800.0,1027.0" class="halo"/>
+<polyline points="760.0,1027.0 800.0,1027.0" class="water"/>
+<text x="890.0" y="1031.0" class="tiny" text-anchor="start">→ группа и пар</text>
+<rect x="642" y="1019" width="16" height="16" class="tee"/>
+<circle cx="650" cy="1060" r="12.5" fill="#1c86a8" stroke="#fff" stroke-width="1.6"/>
+<text x="650.0" y="1063.6" class="bdg" text-anchor="middle">C10</text>
+<text x="668.0" y="1064.0" class="tiny" text-anchor="start">тройник</text>
+<polyline points="1130.0,270.0 1150.0,270.0 1150.0,985.0 650.0,985.0 650.0,1019.0" class="halo"/>
+<polyline points="1130.0,270.0 1150.0,270.0 1150.0,985.0 650.0,985.0 650.0,1019.0" class="water"/>
+<text x="1144.0" y="600.0" class="tiny" text-anchor="end">трубка к тройнику</text>
+<text x="380.0" y="1086.0" class="h3" text-anchor="start">Обозначения</text>
+<polyline points="380.0,1102.0 414.0,1102.0" class="halo"/>
+<polyline points="380.0,1102.0 414.0,1102.0" class="acl"/>
+<text x="422.0" y="1106.0" class="tiny" text-anchor="start">сеть L</text>
+<polyline points="570.0,1102.0 604.0,1102.0" class="halo"/>
+<polyline points="570.0,1102.0 604.0,1102.0" class="acn"/>
+<text x="612.0" y="1106.0" class="tiny" text-anchor="start">сеть N</text>
+<polyline points="760.0,1102.0 794.0,1102.0" class="halo"/>
+<polyline points="760.0,1102.0 794.0,1102.0" class="ld"/>
+<text x="802.0" y="1106.0" class="tiny" text-anchor="start">провод нагрузки 230 В</text>
+<polyline points="950.0,1102.0 984.0,1102.0" class="halo"/>
+<polyline points="950.0,1102.0 984.0,1102.0" class="lv"/>
+<text x="992.0" y="1106.0" class="tiny" text-anchor="start">отвод логики штатной платы</text>
+<polyline points="380.0,1122.0 414.0,1122.0" class="halo"/>
+<polyline points="380.0,1122.0 414.0,1122.0" class="hn"/>
+<text x="422.0" y="1126.0" class="tiny" text-anchor="start">жгут Compact, 5 / 3,3 В</text>
+<polyline points="570.0,1122.0 604.0,1122.0" class="halo"/>
+<polyline points="570.0,1122.0 604.0,1122.0" class="water"/>
+<text x="612.0" y="1126.0" class="tiny" text-anchor="start">вода</text>
+<polyline points="760.0,1122.0 794.0,1122.0" class="halo"/>
+<polyline points="760.0,1122.0 794.0,1122.0" class="keep"/>
+<text x="802.0" y="1126.0" class="tiny" text-anchor="start">штатное, не трогать</text>
+<circle cx="388" cy="1158" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="388.0" y="1161.6" class="bdg" text-anchor="middle">E1</text>
+<text x="406.0" y="1162.0" class="tiny" text-anchor="start">этап E, пункт 1 таблицы вмешательств; буква без числа — жгут Compact или макетки</text>
+<rect x="1274" y="84" width="546" height="1086" rx="8" class="zone-panel"/>
+<text x="1290.0" y="112.0" class="h2" text-anchor="start">Порядок монтажа и проверки</text>
+<text x="1290.0" y="130.0" class="tiny" text-anchor="start">Следующий этап — только после всех проверок предыдущего.</text>
+<circle cx="1301" cy="152" r="11" fill="#5f666d" stroke="#fff" stroke-width="1.6"/>
+<text x="1301.0" y="155.6" class="bdg" text-anchor="middle">A</text>
+<text x="1320.0" y="156.0" class="h3" text-anchor="start">Замеры, ничего не подключая</text>
+<text x="1320.0" y="174.0" class="tiny" text-anchor="start">Между замерами машина из розетки. Сфотографировать и подписать разъёмы.</text>
+<text x="1322.0" y="187.0" class="tiny b" text-anchor="start" fill="#5f666d">✓</text>
+<text x="1334.0" y="187.0" class="tiny" text-anchor="start">Развязка: GND PCB-D ↔ L и N вилки больше 20 МОм. Меньше — стоп,</text>
+<text x="1334.0" y="200.0" class="tiny" text-anchor="start">ISO1540 не годится</text>
+<text x="1322.0" y="213.0" class="tiny b" text-anchor="start" fill="#5f666d">✓</text>
+<text x="1334.0" y="213.0" class="tiny" text-anchor="start">Контакты PCB-D, PCB-C.2, SW, NTC1, NTC2 найдены замером</text>
+<text x="1322.0" y="226.0" class="tiny b" text-anchor="start" fill="#5f666d">✓</text>
+<text x="1334.0" y="226.0" class="tiny" text-anchor="start">SW = 5V PCB-D ±0,05 В при закрытой ручке; подтяжка NTC от тех же 5 В</text>
+<text x="1322.0" y="239.0" class="tiny b" text-anchor="start" fill="#5f666d">✓</text>
+<text x="1334.0" y="239.0" class="tiny" text-anchor="start">Термовыключатели и предохранители в цепи ТЭНа бойлера на месте</text>
+<circle cx="1301" cy="260" r="11" fill="#2e8540" stroke="#fff" stroke-width="1.6"/>
+<text x="1301.0" y="263.6" class="bdg" text-anchor="middle">B</text>
+<text x="1320.0" y="264.0" class="h3" text-anchor="start">Отвод логики · B5–B9, сеть не трогать</text>
+<text x="1320.0" y="282.0" class="tiny" text-anchor="start">Y-переходники NTC, отводы PCB-C.2, SW, PCB-D, резисторы у точки отвода. Макетка →</text>
+<text x="1320.0" y="295.0" class="tiny" text-anchor="start">J18. Compact — от внешнего адаптера 5 В в J4.</text>
+<text x="1322.0" y="308.0" class="tiny b" text-anchor="start" fill="#2e8540">✓</text>
+<text x="1334.0" y="308.0" class="tiny" text-anchor="start">Прозвонка: сторона штатной платы ↔ GND Compact — обрыв</text>
+<text x="1322.0" y="321.0" class="tiny b" text-anchor="start" fill="#2e8540">✓</text>
+<text x="1334.0" y="321.0" class="tiny" text-anchor="start">Лог: 5 В в пределах 4,5–5,5 В, температура кофе и термоблока комнатная</text>
+<text x="1322.0" y="334.0" class="tiny b" text-anchor="start" fill="#2e8540">✓</text>
+<text x="1334.0" y="334.0" class="tiny" text-anchor="start">S1, S2, Power распознаются; ручка: открыта 2,5 В, закрыта 5 В</text>
+<text x="1322.0" y="347.0" class="tiny b" text-anchor="start" fill="#2e8540">✓</text>
+<text x="1334.0" y="347.0" class="tiny" text-anchor="start">Падение на 22 Ом 0,07–0,11 В</text>
+<text x="1322.0" y="360.0" class="tiny b" text-anchor="start" fill="#2e8540">✓</text>
+<text x="1334.0" y="360.0" class="tiny" text-anchor="start">Температура против термометра в 2–3 точках; H‑1 держится, как до отвода</text>
+<circle cx="1301" cy="381" r="11" fill="#1c86a8" stroke="#fff" stroke-width="1.6"/>
+<text x="1301.0" y="384.6" class="bdg" text-anchor="middle">C</text>
+<text x="1320.0" y="385.0" class="h3" text-anchor="start">Датчик давления · C10</text>
+<text x="1320.0" y="403.0" class="tiny" text-anchor="start">Слить воду. Тройник G1/4 после помпы перед OPV, датчик → J6.</text>
+<text x="1322.0" y="416.0" class="tiny b" text-anchor="start" fill="#1c86a8">✓</text>
+<text x="1334.0" y="416.0" class="tiny" text-anchor="start">Нет течи на штатном проливе</text>
+<text x="1322.0" y="429.0" class="tiny b" text-anchor="start" fill="#1c86a8">✓</text>
+<text x="1334.0" y="429.0" class="tiny" text-anchor="start">В покое около 0 бар, при проливе давление растёт</text>
+<circle cx="1301" cy="450" r="11" fill="#d4761f" stroke="#fff" stroke-width="1.6"/>
+<text x="1301.0" y="453.6" class="bdg" text-anchor="middle">D</text>
+<text x="1320.0" y="454.0" class="h3" text-anchor="start">Питание модулей · D4, нагрузки у штатной платы</text>
+<text x="1320.0" y="472.0" class="tiny" text-anchor="start">Машина из розетки. L, N: через T2A → блок 5 В → J4, → RobotDyn AC-IN, L → SSR</text>
+<text x="1320.0" y="485.0" class="tiny" text-anchor="start">клапана. Жгуты J8, J9, J10, SSR нагрева на лампе. Вилки X5–X7 сняты.</text>
+<text x="1322.0" y="498.0" class="tiny b" text-anchor="start" fill="#d4761f">✓</text>
+<text x="1334.0" y="498.0" class="tiny" text-anchor="start">J10 на лампе: следует PID, гаснет при 0 и через 20 с после потери BLE</text>
+<text x="1322.0" y="511.0" class="tiny b" text-anchor="start" fill="#d4761f">✓</text>
+<text x="1334.0" y="511.0" class="tiny" text-anchor="start">Без настройки реле не включаются; с настройкой — через 60 с тишины</text>
+<text x="1322.0" y="524.0" class="tiny b" text-anchor="start" fill="#d4761f">✓</text>
+<text x="1334.0" y="524.0" class="tiny" text-anchor="start">X5.2–X5.3, X6.2–X6.3 замкнуты, X7 разомкнут; JP1 снят — реле молчат</text>
+<text x="1322.0" y="537.0" class="tiny b" text-anchor="start" fill="#d4761f">✓</text>
+<text x="1334.0" y="537.0" class="tiny" text-anchor="start">Снять провод SW — реле не включаются; открыть ручку — реле отпускают</text>
+<circle cx="1301" cy="558" r="11" fill="#c0392b" stroke="#fff" stroke-width="1.6"/>
+<text x="1301.0" y="561.6" class="bdg" text-anchor="middle">E</text>
+<text x="1320.0" y="562.0" class="h3" text-anchor="start">Нагрузки через реле · E1–E3, машина из розетки</text>
+<text x="1320.0" y="580.0" class="tiny" text-anchor="start">Помпа и клапан через переходники 6,3 мм на X5, X6. SSR нагрева в разрыв H2 → ТЭН, X7</text>
+<text x="1320.0" y="593.0" class="tiny" text-anchor="start">параллельно ему.</text>
+<text x="1322.0" y="606.0" class="tiny b" text-anchor="start" fill="#c0392b">✓</text>
+<text x="1334.0" y="606.0" class="tiny" text-anchor="start">JP1 снят: налив, нагрев, пролив и пар — как у штатной машины</text>
+<text x="1322.0" y="619.0" class="tiny b" text-anchor="start" fill="#c0392b">✓</text>
+<text x="1334.0" y="619.0" class="tiny" text-anchor="start">JP1 надет: пролив от GemilaiMate по профилю давления</text>
+<text x="1322.0" y="632.0" class="tiny b" text-anchor="start" fill="#c0392b">✓</text>
+<text x="1334.0" y="632.0" class="tiny" text-anchor="start">Ручка пара во время пролива: реле отпускают, пар штатный</text>
+<circle cx="1301" cy="653" r="11" fill="#7d3c98" stroke="#fff" stroke-width="1.6"/>
+<text x="1301.0" y="656.6" class="bdg" text-anchor="middle">F</text>
+<text x="1320.0" y="657.0" class="h3" text-anchor="start">Нагрев через SSR · F11</text>
+<text x="1320.0" y="675.0" class="tiny" text-anchor="start">Уставку H‑1 поднять на несколько градусов выше рабочей, затем автотюн.</text>
+<text x="1322.0" y="688.0" class="tiny b" text-anchor="start" fill="#7d3c98">✓</text>
+<text x="1334.0" y="688.0" class="tiny" text-anchor="start">Заводская прошивка держит долгий нагрев ниже уставки без ошибки</text>
+<text x="1322.0" y="701.0" class="tiny b" text-anchor="start" fill="#7d3c98">✓</text>
+<text x="1334.0" y="701.0" class="tiny" text-anchor="start">При зависшем включённом SSR бойлер останавливается на H‑1</text>
+<circle cx="1301" cy="722" r="11" fill="#2f3e4e" stroke="#fff" stroke-width="1.6"/>
+<text x="1301.0" y="725.6" class="bdg" text-anchor="middle">G</text>
+<text x="1320.0" y="726.0" class="h3" text-anchor="start">Отказы контроллера</text>
+<text x="1322.0" y="744.0" class="tiny b" text-anchor="start" fill="#2f3e4e">✓</text>
+<text x="1334.0" y="744.0" class="tiny" text-anchor="start">«W» в USB-консоль: не позже 5 с сброс, выходы выключены</text>
+<text x="1322.0" y="757.0" class="tiny b" text-anchor="start" fill="#2f3e4e">✓</text>
+<text x="1334.0" y="757.0" class="tiny" text-anchor="start">Программный сброс: реле снова включены, выходы выключены, время замерить</text>
+<text x="1322.0" y="770.0" class="tiny b" text-anchor="start" fill="#2f3e4e">✓</text>
+<text x="1334.0" y="770.0" class="tiny" text-anchor="start">Сброс после тепловой ошибки: ТЭН не греет, дисплей показывает ошибку</text>
+<circle cx="1301" cy="791" r="11" fill="#8a6a4f" stroke="#fff" stroke-width="1.6"/>
+<text x="1301.0" y="794.6" class="bdg" text-anchor="middle">H</text>
+<text x="1320.0" y="795.0" class="h3" text-anchor="start">Закрепление в корпусе</text>
+<text x="1322.0" y="813.0" class="tiny b" text-anchor="start" fill="#8a6a4f">✓</text>
+<text x="1334.0" y="813.0" class="tiny" text-anchor="start">Модули закреплены, провода не натянуты и не касаются горячих узлов</text>
+<text x="1322.0" y="826.0" class="tiny b" text-anchor="start" fill="#8a6a4f">✓</text>
+<text x="1334.0" y="826.0" class="tiny" text-anchor="start">После закрытия корпуса ещё раз налив, пролив и пар</text>
+<text x="1290.0" y="855.0" class="tiny b" text-anchor="start">Откат на любом этапе: снять переходники и отводы, вернуть штатные разъёмы.</text>
+<text x="1290.0" y="871.0" class="tiny" text-anchor="start">Не определено: отвод PCB-C, SW и PCB-D без пайки к плате; точка подключения к сети; клеммы</text>
+<text x="1290.0" y="884.0" class="tiny" text-anchor="start">H2 и ТЭНа и ток ТЭНа; резьба тройника.</text>
+</svg>

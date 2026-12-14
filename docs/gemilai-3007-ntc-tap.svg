@@ -81,12 +81,15 @@
 <text x="52.0" y="1038.0" class="s mut" text-anchor="start">клапан — штатно</text>
 <rect x="272.0" y="196.0" width="270.0" height="396.0" rx="6" class="plate"/>
 <text x="282.0" y="584.0" class="tiny red" text-anchor="start">плата отвода: всё на 5 В и GND PCB-D</text>
-<polyline points="236.0,215.0 292.0,215.0" class="v5"/>
-<polyline points="236.0,235.0 292.0,235.0" class="gnd"/>
-<text x="296.0" y="219.0" class="s b" text-anchor="start">+5V</text>
-<text x="296.0" y="239.0" class="s b" text-anchor="start">GND</text>
-<text x="326.0" y="219.0" class="tiny" text-anchor="start">— питание всей платы отвода</text>
-<text x="326.0" y="239.0" class="tiny" text-anchor="start">  (на схеме — метки +5V и GND)</text>
+<polyline points="236.0,215.0 300.0,215.0" class="v5"/>
+<rect x="300.0" y="210.0" width="34.0" height="10.0" rx="1" class="res"/>
+<text x="317.0" y="206.0" class="tiny" text-anchor="middle">22 Ом</text>
+<polyline points="334.0,215.0 346.0,215.0" class="v5"/>
+<polyline points="236.0,235.0 346.0,235.0" class="gnd"/>
+<text x="350.0" y="219.0" class="s b" text-anchor="start">+5V</text>
+<text x="350.0" y="239.0" class="s b" text-anchor="start">GND</text>
+<text x="378.0" y="219.0" class="tiny" text-anchor="start">— питание платы отвода</text>
+<text x="378.0" y="239.0" class="tiny" text-anchor="start">(на схеме — метки +5V, GND)</text>
 <polyline points="236.0,296.0 300.0,296.0" class="wst"/>
 <rect x="300.0" y="291.0" width="34.0" height="10.0" rx="1" class="res"/>
 <text x="317.0" y="287.0" class="tiny" text-anchor="middle">100 кОм</text>
