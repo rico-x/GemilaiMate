@@ -1,27 +1,15 @@
-"""Perfboard layout of the NTC tap and the changeover relays in docs/gemilai-3007-ntc-tap.md.
-
-One description of the board, shared by the assembly drawing (tools/build_ntc_tap_perfboard_svg.py) and the KiCad
-board with DRC and 3D renders (tools/build_ntc_tap_perfboard_kicad.py). Single-sided 2.54 mm perfboard: modules,
-relays, terminal blocks, headers and harness wires on top, links, SMD parts and all pads underneath.
-
-Coordinates are top-view grid positions in pitches: column 0 on the left, row 0 at the top. A hole is named by its
-column letter and row number, e.g. D4.
-
-Zones: stock board (left), Compact (right) and mains (bottom). The grid includes the extra edge rows and
-column left by the physical cut. Retained copper islands are checked as intermediate conductors.
-
-Relay pin numbers follow the Omron G2RL datasheet (bottom view: coil 1 and 8, contacts 2-4 and 7-5). The pins sit on a
-2.5 mm grid, so their holes are opened to 1.5 mm and the relay floats by up to 0.2 mm.
+"""18x24 isolated-pad study. Coordinates A1..R24 as viewed from the relay side.
+Physical model uses nominal edges half a pitch beyond the outer centres.
 """
-
 from heapq import heapify, heappop, heappush
 from itertools import product
 from math import hypot
 
 PITCH = 2.54
-COLS, ROWS = 22, 25                          # active columns A–V, rows 1–25
-EDGE_COL = COLS                              # unused right-hand column W
-TOP_ROW, BOTTOM_ROW = -1, ROWS + 1           # physical rows 0, 26, 27 are included
+
+COLS, ROWS = 18,24
+EDGE_COL = 17
+TOP_ROW,BOTTOM_ROW = 0,23
 EDGE = (-0.5, TOP_ROW - 0.5, EDGE_COL + 0.5, BOTTOM_ROW + 0.5)
 WIDTH_MM = (EDGE[2] - EDGE[0]) * PITCH
 HEIGHT_MM = (EDGE[3] - EDGE[1]) * PITCH
@@ -30,8 +18,10 @@ PAD = 2.0                                 # perfboard pad diameter, mm
 
 STOCK = {'V5', 'GND', 'SCL', 'SDA', 'A0', 'A1', 'A2', 'A3', 'ALRT'}
 MAINS = {'PNC', 'PC', 'PNO', 'VNC', 'VC', 'VNO', 'HNC', 'HC', 'HNO'}
-MAINS_ROW = 16                            # no connected low-voltage copper from this row down
-LV_BARRIER = (12, 15, 9)                 # columns M–P, physical rows 0–10 under the isolator
+
+MAINS_ROW = 13
+def in_barrier(p):
+    return p[0]<=8 and 2<=p[1]<=5
 HOT_COLD_GAP = 5                          # pitches between stock-side and Compact-side pads
 MAINS_GAP = 5                             # pitches from mains to low-voltage copper
 MAINS_NET_GAP = 2                         # pitches between different mains nets: 2 * 2.54 - 2.0 = 3.1 mm
@@ -40,40 +30,6 @@ ISOLATION_GAP_MM = round(HOT_COLD_GAP * PITCH - PAD, 2)
 MAINS_TO_LV_MM = round(MAINS_GAP * PITCH - PAD, 2)
 MAINS_NET_GAP_MM = round(MAINS_NET_GAP * PITCH - PAD, 2)
 SHORT_ISLAND_GAP_MM = 1.5                 # do not count tiny gaps as insulation between islands
-
-# Remove the listed annular pads from a single-sided perfboard. The row number is as
-# seen from the top, including row 0. Unlisted unused pads are left as isolated copper.
-REMOVE_COPPER = {
-     0: 'M-P',
-     1: 'M-P',
-     2: 'M-P',
-     3: 'M-P',
-     4: 'M-P',
-     5: 'M-P',
-     6: 'M-P',
-     7: 'M-P',
-     8: 'I-P',
-     9: 'H-P',
-    10: 'G-P',
-    11: 'D-N',
-    12: 'A-J',
-    13: 'A-I',
-    14: 'C-H',
-    15: 'C E',
-    16: 'C E U-W',
-    17: 'C-V',
-    18: 'E-W',
-    19: 'A-W',
-    20: 'B-U W',
-    21: 'B G N V',
-    22: 'A C-F H-M O-V',
-    23: 'B G M-N',
-    24: 'B-F H-L O-T',
-    25: 'G M-N T',
-    26: 'G N S U',
-    27: 'G N T',
-}
-
 
 def col_name(c):
     return chr(65 + c)
@@ -86,17 +42,6 @@ def ref(c, r):
 # ---------------------------------------------------------------- modules and headers: (part, pin, column, row, net)
 ADS = ['VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALRT', 'A0', 'A1', 'A2', 'A3']
 ADS_NET = ['V5', 'GND', 'SCL', 'SDA', 'GND', 'ALRT', 'A0', 'A1', 'A2', 'A3']
-CA, R0 = 3, 0                             # ADS1115 header column, VDD row
-CI, CS, CX = 11, 16, 18                   # ISO1540 side 1, side 2, header X3 to J18
-pins = [('U1', n, CA, R0 + i, ADS_NET[i]) for i, n in enumerate(ADS)]
-pins += [('U2', n + '1', CI, 3 + i, net) for i, (n, net) in enumerate(zip(['VCC', 'SCL', 'SDA', 'GND'],
-                                                                               ['V5', 'SCL', 'SDA', 'GND']))]
-pins += [('U2', n + '2', CS, 3 + i, net) for i, (n, net) in enumerate(zip(['VCC', 'SCL', 'SDA', 'GND'],
-                                                                               ['V3', 'SCL2', 'SDA2', 'GND2']))]
-J18 = ['J18.1 3V3', 'J18.5 SCL', 'J18.4 SDA', 'J18.2 GND']
-pins += [('X3', str(i + 1), CX, 3 + i, net) for i, net in enumerate(['V3', 'SCL2', 'SDA2', 'GND2'])]
-pins += [('X4', '1', 20, 12, 'G5')]                                   # GPIO5 from J18.3
-pins += [('JP1', '1', 11, 11, 'P5'), ('JP1', '2', 11, 12, 'PR')]       # jumper on: relays may engage
 HEADERS = {'X3': 'J18 · 1×4', 'X4': 'J18.3 · 1×1', 'JP1': 'перемычка · 1×2'}
 
 # ---------------------------------------------------------------- relays
@@ -126,15 +71,13 @@ terminals = {
                labels=['SSR нагрева, вывод 1/L1', 'SSR нагрева, вывод 2/T1']),
 }
 
-# ---------------------------------------------------------------- harness wires soldered from the top
-# (label, column, row, net, edge the wire leaves from)
 wires = [
-    ('5 В PCB-D', 1, R0, 'V5', 'L'),
-    ('NTC1 через 10 кОм', 1, R0 + 6, 'A0', 'L'),
-    ('NTC2 через 10 кОм', 1, R0 + 7, 'A1', 'L'),
-    ('кнопки через 100 кОм', 1, R0 + 8, 'A2', 'L'),
-    ('SW через 100 кОм', 1, R0 + 9, 'A3', 'L'),
-    ('GND PCB-D', 1, R0 + 4, 'GND', 'L'),
+    ('5 В PCB-D', 1, 0, 'V5', 'L'),
+    ('NTC1 через 10 кОм', 1, 0 + 6, 'A0', 'L'),
+    ('NTC2 через 10 кОм', 1, 0 + 7, 'A1', 'L'),
+    ('кнопки через 100 кОм', 1, 0 + 8, 'A2', 'L'),
+    ('SW через 100 кОм', 1, 0 + 9, 'A3', 'L'),
+    ('GND PCB-D', 1, 0 + 4, 'GND', 'L'),
     ('J10.1 +5 В', 21, 7, 'P5', 'R'),
     ('SSR вход +', 21, 8, 'P5', 'R'),
     ('SSR вход −', 21, 9, 'KC', 'R'),
@@ -142,71 +85,24 @@ wires = [
     ('J10.2 GND', 21, 11, 'KG', 'R'),
 ]
 
-# ---------------------------------------------------------------- links under the board: corner points
-runs = [
-    ('V5', [(1, R0), (CI, R0), (CI, 3)]),
-    ('SCL', [(CA, R0 + 2), (8, R0 + 2), (8, 4), (CI, 4)]),
-    ('SDA', [(CA, R0 + 3), (7, R0 + 3), (7, 5), (CI, 5)]),
-    ('GND', [(CA, R0 + 1), (2, R0 + 1), (2, R0 + 4), (6, R0 + 4), (6, 6), (CI, 6)]),
-    ('GND', [(1, R0 + 4), (2, R0 + 4)]),
-    ('GND', [(6, 6), (5, 6), (5, R0 + 9)]),
-    *((net, [(1, R0 + 6 + i), (4, R0 + 6 + i)]) for i, net in enumerate(('A0', 'A1', 'A2', 'A3'))),
-    ('V3', [(CS, 3), (19, 3), (19, 4)]),
-    ('SCL2', [(CS, 4), (CX, 4)]),
-    ('SDA2', [(CS, 5), (19, 5)]),
-    ('GND2', [(CS, 6), (CX, 6)]),
-    ('P5', [(21, 8), (21, 7), (16, 7), (16, 11), (11, 11)]),
-    ('KC', [(21, 9), (18, 9)]),
-    ('KIN', [(21, 10), (19, 10)]),
-    ('KG', [(17, 10), (17, 11), (21, 11), (21, 14), (19, 14), (19, 13)]),
-    ('G5', [(20, 12), (19, 12)]),
-    ('QG', [(18, 12), (18, 14)]),
-    ('PR', [(11, 12), (11, 14), (8, 14)]),
-    ('PR', [(11, 14), (14, 14), (14, 13), (16, 13)]),
-    ('KD', [(5, 14), (5, 15), (18, 15)]),
-    ('KD', [(17, 14), (17, 15)]),
-    # Bare solid copper at the mains contacts.
-    ('PNC', [(2, 20), (5, 20)]), ('PC', [(2, 22), (5, 22)]), ('PNO', [(2, 24), (5, 24)]),
-    ('VNC', [(8, 20), (11, 20)]), ('VC', [(8, 22), (11, 22)]), ('VNO', [(8, 24), (11, 24)]),
-    ('HNC', [(14, 20), (20, 20)]), ('HC', [(14, 22), (20, 22)]),
-]
-MAINS_LINK = 'медная жила 1–1,5 мм², пайка к каждому пятаку'
-
 # ---------------------------------------------------------------- SMD parts under the board
 # 0805 between neighbouring pads: (ref, value, (pad, net), (pad, net), optional, kind)
 smd = [
-    *((name, value, ((4, R0 + 6 + i), net), ((5, R0 + 6 + i), 'GND'), False, 'C')
+    *((name, value, ((4, 0 + 6 + i), net), ((5, 0 + 6 + i), 'GND'), False, 'C')
       for i, (name, value, net) in enumerate((
           ('C1', '100 нФ', 'A0'), ('C2', '100 нФ', 'A1'), ('C3', '10 нФ', 'A2'), ('C4', '10 нФ', 'A3')))),
-    ('R5', '100 кОм', ((2, R0 + 9), 'A3'), ((2, R0 + 10), 'V5'), False, 'R'),
+    ('R5', '100 кОм', ((2, 0 + 9), 'A3'), ((2, 0 + 10), 'V5'), False, 'R'),
     ('R7', '1 кОм', ((19, 10), 'KIN'), ((18, 10), 'KB'), False, 'R'),
     ('R9', '4,7 кОм', ((17, 3), 'V3'), ((17, 4), 'SCL2'), True, 'R'),
     ('R8', '4,7 кОм', ((19, 4), 'V3'), ((19, 5), 'SDA2'), True, 'R'),
     ('R10', '100 Ом', ((19, 12), 'G5'), ((18, 12), 'QG'), False, 'R'),
     ('R11', '100 кОм', ((18, 13), 'QG'), ((19, 13), 'KG'), False, 'R'),
-    ('R12', '1 МОм', ((CA, 5), 'ALRT'), ((4, 5), 'A3'), False, 'R'),
+    ('R12', '1 МОм', ((3, 5), 'ALRT'), ((4, 5), 'A3'), False, 'R'),
 ]
-# Insulated wires below the board cross the analog links.
-jumpers = [('W2', 'A3', (4, 5), (4, 9)), ('W3', 'V5', (1, 0), (2, 10))]
-
-
-def jumper_route(a, b):
-    return [a, (b[0], a[1]), b] if a[0] != b[0] and a[1] != b[1] else [a, b]
-
-# SMA diode across two pitches, the pad under its body left free: (ref, value, (cathode pad, net), (anode pad, net))
-diodes = [('D1', 'SS14', ((16, 13), 'PR'), ((16, 15), 'KD'))]
-# SOT-23 under the board: pins 1 and 2 on neighbouring pads of a row, pin 3 bridged with solder to the pad above or
-# below pin 1. Seen from the top, pin 1 is right of pin 2 when pin 3 is above it and left of it when below.
 sots = {
     'Q1': dict(part='MMBT3904', names=('B', 'E', 'C'), pads=(((18, 10), 'KB'), ((17, 10), 'KG'), ((18, 9), 'KC'))),
     'Q2': dict(part='AO3400A', names=('G', 'S', 'D'), pads=(((18, 14), 'QG'), ((19, 14), 'KG'), ((18, 15), 'KD'))),
 }
-
-# ---------------------------------------------------------------- module bodies seen from the top, in pitches
-# ADS1115: pin row 1.78 mm from the edge, board 28 x 17 mm; ISO1540: 25.4 x 17.78 mm, header rows 2.54 mm in.
-bodies = [('ADS1115 · U1', CA - 1.78 / PITCH, R0 - 2.57 / PITCH, CA + 15.22 / PITCH, R0 + 9 + 2.57 / PITCH),
-          ('ISO1540 · U2', CI - 1, 3 - 3.5, CS + 1, 6 + 3.5)]
-
 
 def relay_pins(name):
     k = relays[name]
@@ -217,24 +113,6 @@ def relay_body(name):
     k = relays[name]
     c0, r0, c1, r1 = RELAY_BODY
     return k['c'] + c0, k['r'] + r0, k['c'] + c1, k['r'] + r1
-
-
-def terminal_pins(name):
-    t = terminals[name]
-    return [(str(i + 1), t['c'], t['r'] + 2 * i, net) for i, net in enumerate(t['nets'])]
-
-
-def terminal_body(name):
-    t = terminals[name]
-    a0, l0, a1, l1 = TERMINAL_BODY
-    return t['c'] + a0, t['r'] + l0, t['c'] + a1, t['r'] + 2 * (len(t['nets']) - 1) + l1
-
-
-def all_bodies():
-    out = list(bodies)
-    out += [(f'{n} · {relays[n]["model"]}', *relay_body(n)) for n in relays]
-    out += [(f'{n} · клеммник', *terminal_body(n)) for n in terminals]
-    return out
 
 
 # ---------------------------------------------------------------- schematic the layout must realise: net -> terminals
@@ -255,16 +133,6 @@ schematic = {
     'VNC': {'K1.7', 'X6.1'}, 'VC': {'K1.6', 'X6.2'}, 'VNO': {'K1.5', 'X6.3'},
     'HNC': {'K2.2', 'K2.7', 'X7.1'}, 'HC': {'K2.3', 'K2.6', 'X7.2'}, 'HNO': {'K2.4', 'K2.5'},
 }
-
-
-def stripped_pads():
-    pads = set()
-    for row, ranges in REMOVE_COPPER.items():
-        for segment in ranges.split():
-            first, _, last = segment.partition('-')
-            for column in range(ord(first), ord(last or first) + 1):
-                pads.add((column - ord('A'), row - 1))
-    return pads
 
 
 def _copper_gap(a, b):
@@ -341,7 +209,7 @@ def _dist(a, b):
     return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
 
 
-def verify():
+def verify_original():
     """Return (errors, owner pad -> net, terminals net -> [(name, pad)])."""
     errors, owner, term = [], {}, {}
 
@@ -441,7 +309,7 @@ def verify():
     for p, n in owner.items():
         if p[1] >= MAINS_ROW and n not in MAINS:
             errors.append(f'{ref(*p)} ({n}) is low-voltage copper in the mains zone')
-        if LV_BARRIER[0] <= p[0] <= LV_BARRIER[1] and p[1] <= LV_BARRIER[2]:
+        if in_barrier(p):
             errors.append(f'{ref(*p)} ({n}) is inside the isolation gap')
 
     stripped = stripped_pads()
@@ -449,10 +317,10 @@ def verify():
         errors.append(f'{ref(*p)}: pad to remove is outside the cut')
     for p in stripped & owner.keys():
         errors.append(f'{ref(*p)}: pad to remove is connected to {owner[p]}')
-    strip_first, strip_last, strip_end = LV_BARRIER
+
     for p in HOLES:
         c, r = p
-        if strip_first <= c <= strip_last and r <= strip_end and p not in stripped:
+        if in_barrier(p) and p not in stripped:
             errors.append(f'{ref(*p)}: copper remaining under the isolation barrier')
     if not errors:
         measured = insulation_distances(owner, stripped)
@@ -475,3 +343,130 @@ def verify():
             if a0 < c1 and c0 < a1 and b0 < d1 and d0 < b1:
                 errors.append(f'{na} and {nb} overlap')
     return errors, owner, term
+def p(s):
+    return ord(s[0])-65, int(s[1:])-1
+
+pins=[('U1',name,7+i,1,ADS_NET[i]) for i,name in enumerate(ADS)]
+for i,s in enumerate(('VCC','SCL','SDA','GND')):
+    n=['V3','SCL2','SDA2','GND2'][i]
+    pins.extend([('U2',s+'1',6-i,1,['V5','SCL','SDA','GND'][i]),('U2',s+'2',6-i,6,n),('X3',str(i+1),6-i,8,n)])
+pins += [('X4','1',*p('J12'),'G5'),('JP1','1',*p('H9'),'P5'),('JP1','2',*p('H10'),'PR')]
+bodies = [('ADS1115',7-2.57/PITCH,1-1.78/PITCH,16+2.57/PITCH,1+15.22/PITCH),('ISO1540',-.5,0,9.5,7)]
+for k,pos in zip(relays,['E12','N10']):
+    relays[k].update(zip(['c','r'],p(pos)))
+for k,pos,angle in zip(terminals,['B18','K18','O23'],[-90,90,0]):
+    x,y=p(pos)
+    terminals[k].update(c=x,r=y,deg=angle)
+def terminal_pins(name):
+    t=terminals[name]
+    return [(str(i+1),t['c']+(2*i if t['deg']==0 else 0),t['r']+(2*i if t['deg'] else 0),n) for i,n in enumerate(t['nets'])]
+def terminal_body(name):
+    t=terminals[name]
+    x,y=t['c'],t['r']
+    a,l,b,h=TERMINAL_BODY
+    if t['deg']==-90: a,b=-b,-a
+    if not t['deg']: return x+l,y+a,x+2+h,y+b
+    return x+a,y+l,x+b,y+4+h
+def all_bodies():
+    return [bodies[1]]+[(k,*relay_body(k)) for k in relays]+[(k,*terminal_body(k)) for k in terminals]
+wires=[(l,*p(s),net,'U') for (l,_,_,net,d),s in zip(wires,'L3 N3 O3 P3 Q3 L5 I9 J10 C10 C12 B11'.split())]
+smdloc=dict(C1='N4 N5',C2='O4 O5',C3='P4 P5',C4='Q4 Q5',R5='L4 L3',R12='M3 M4',
+             R7='D11 C11',R10='J11 K11',R11='K10 L10',R8='F10 E10',R9='G8 F8')
+smd=[(k,v,(p(smdloc[k].split()[0]),a),(p(smdloc[k].split()[1]),b),o,t) for k,v,(_,a),(_,b),o,t in smd]
+diodes=[('D1','SS14',(p('N11'),'PR'),(p('P11'),'KD'))]
+for k,ss in zip(sots,['C11 B11 C10','K11 L11 K12']):
+    sots[k]['pads']=tuple((p(s),n) for s,(_,n) in zip(ss.split(),sots[k]['pads']))
+runs=[]
+for line in """
+V5 G2 H2
+GND L5 Q5
+ALRT M2 M3
+A0 N2 N4
+A1 O2 O4
+A2 P2 P4
+A3 Q2 Q4
+A3 L4 M4
+GND2 D7 D9
+SDA2 E7 E10
+SCL2 F7 F9
+V3 G7 G10 F10
+P5 H9 I9 I10 J10
+KIN D11 D12 C12
+PR H10 H12 I12
+PR N10 N11
+KD E12 E13 I13
+KD P11 Q11 Q10
+G5 J12 J11
+QG K10 K11
+KG L10 L11
+PNC B18 E18
+PC B20 E20
+PNO B22 E22
+VNC H18 K18
+VC H20 K20
+VNO H22 K22
+HNC N16 Q16
+HC N18 Q18
+""".strip().splitlines():
+    n,*pts=line.split()
+    runs.append((n,list(map(p,pts))))
+paths={}
+jumpers=[]
+for i,line in enumerate("""
+GND D2 D1 I1 I2
+SDA E2 E1 K1 K2
+SCL F2 F1 J1 J2
+V5 H2 H3 L3
+GND I2 I1 L1 L2
+GND L2 M2 M5 L5
+A3 M4 Q4
+KG B11 L11 L10
+PR I12 I11 N11
+KD I13 J13 J12 K12
+KD K12 L12 L11 P11
+HNC O16 O23
+HC P18 P22 Q22 Q23
+""".strip().splitlines(),2):
+    n,*ss=line.split()
+    pts=tuple(map(p,ss))
+    if i==4: pts=(pts[0],(5,.55),(9,.55),pts[-1])
+    if i==5: pts=(pts[0],(7,1.4),(10,1.4),(10,2),pts[-1])
+    paths[pts[0],pts[-1]]=pts
+    jumpers.append(('W'+str(i),n,pts[0],pts[-1]))
+def jumper_route(a,b):
+    return paths[a,b]
+def stripped_pads():
+    return {p(s) for s in STRIP}
+STRIP="""
+
+
+A3 B3 C3 D3 E3 F3 G3 H3 I3
+A4 B4 C4 D4 E4 F4 G4 H4 I4 J4
+A5 B5 C5 D5 E5 F5 G5 H5 I5 J5 K5
+A6 B6 C6 D6 E6 F6 G6 H6 I6 J6 K6 L6 M6 N6 O6 P6 Q6 R6
+H7 I7 J7 K7 L7 M7 N7 O7 P7 Q7 R7
+I8 J8 K8 L8 M8 N8 O8 P8 Q8 R8
+J9 K9 L9 M9 N9 O9 P9 Q9 R9
+
+
+L12 M12 N12 O12 P12 Q12 R12
+A13 B13 C13 D13 J13 K13 L13 M13 N13 O13 P13 Q13 R13
+D14 E14 F14 G14 H14 I14 J14 K14 L14 M14 N14 O14 P14 Q14 R14
+A15 B15 C15 D15 E15 F15 G15 H15 I15 J15 K15 L15 M15 N15 O15 P15 Q15 R15
+A16 B16 C16 D16 E16 F16 G16 H16 I16 J16 K16 L16 M16
+A17 B17 C17 D17 E17 F17 G17 H17 I17 J17 K17 L17 M17 N17 O17 P17 Q17 R17
+F18 M18
+A19 B19 C19 D19 E19 F19 G19 H19 I19 J19 K19 L19 M19 N19 O19 P19 Q19 R19
+G20 L20 M20
+A21 B21 C21 D21 E21 F21 G21 H21 I21 J21 K21 L21 N21
+G22 L22 N22 O22 P22 Q22 R22
+G23 L23 M23 N23 P23
+G24 L24 O24 P24
+""".split()
+def verify():
+    e,owner,term=verify_original()
+    x0,y0,x1,y1=bodies[0][1:]
+    assert EDGE[0]<=x0<x1<=EDGE[2] and EDGE[1]<=y0<y1<=EDGE[3]
+    assert len(set((x,y) for _,_,x,y,_ in pins))==len(pins)
+    return e,owner,term
+wire_depth={'W2':2.35,'W3':3.3,'W4':4.3,'W5':3.3,'W6':5.3,'W7':3.35,'W8':2.4,'W9':3.35,'W10':4.35,'W11':3.20,'W12':5.4,'W13':7.6,'W14':5.3}

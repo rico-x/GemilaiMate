@@ -1,15 +1,5 @@
-#!/usr/bin/env python3
-"""KiCad board, DRC and 3D renders of the NTC tap perfboard in docs/gemilai-3007-ntc-tap.md.
-
-Runs with the Python of KiCad 10 (the pcbnew module) and kicad-cli on PATH. Builds hardware/ntc-tap-perfboard from
-tools/ntc_tap_perfboard_layout.py, runs DRC with the mains rules of ntc-tap-perfboard.kicad_dru and renders
-previews/*.jpg. Exits non-zero on a layout error, a DRC error or an unconnected net.
-
-The board has a single-sided 2.54 mm grid, including all holes kept by the cut. The shared copper-removal map
-specifies which holes have no copper on B.Cu. Links under the board are B.Cu tracks; SMD parts
-sit on the bottom across neighbouring pads. Module boards, the jumper cap and the harness wires are VRML shapes in 3d/.
-Relay and terminal pins go into the grid holes, opened to 1.5 mm: their 3D models sit at the true 2.5 mm relay pitch.
-"""
+"""KiCad 10 engineering study, 18 by 24 holes. Soldered leads use virtual jumper pads at existing joints."""
+import os
 import argparse, json, math, re, subprocess, sys
 from pathlib import Path
 
@@ -76,14 +66,24 @@ def footprint(ref, value, x, y, fpid):
 
 
 def add_pad(fp, number, lx, ly, kind, net=None, drill=DRILL, size=PAD):
-    """lx, ly: footprint-local position before rotation and flip. A perfboard hole ('tht') is a bare drilled hole
-    with a copper pad on B.Cu only: a plated pad would show copper on the top, which this board does not have."""
-    if kind == 'tht':
-        add_pad(fp, '', lx, ly, 'hole', drill=drill)
-        kind = 'bottom'
+    """Represent both faces, stripped locations, and contacts on mechanically opened holes."""
+    if kind=='tht' and drill==DRILL_BIG:
+        # After reaming, treat the upper annulus as unconnected. The safety envelope still includes the full ring.
+        add_pad(fp,'',lx,ly,'hole',drill=drill)
+        add_pad(fp,'',lx,ly,'front',None)
+        kind='bottom'
     p = pcbnew.PAD(fp)
     p.SetNumber(number)
-    if kind == 'bottom':
+    if kind=='tht':
+        p.SetAttribute(pcbnew.PAD_ATTRIB_PTH)
+        shape(p, pcbnew.PAD_SHAPE_CIRCLE,size)
+        p.SetDrillSize(V(drill,drill))
+        p.SetLayerSet(pcbnew.PAD.PTHMask())
+    elif kind=='front':
+        p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
+        shape(p,pcbnew.PAD_SHAPE_CIRCLE,size)
+        p.SetLayerSet(layers(pcbnew.F_Cu,pcbnew.F_Mask))
+    elif kind == 'bottom':
         p.SetAttribute(pcbnew.PAD_ATTRIB_SMD)
         shape(p, pcbnew.PAD_SHAPE_CIRCLE, size)
         p.SetLayerSet(layers(pcbnew.B_Cu, pcbnew.B_Mask))
@@ -173,8 +173,27 @@ def module_body(name, anchor, color, chip):
     x0, y0, x1, y1 = (c0 - ac) * P, (r0 - ar) * P, (c1 - ac) * P, (r1 - ar) * P
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     cw, ch = chip
-    return [box(x0, y0, x1, y1, 2.54, 4.14, color),
-            box(cx - cw / 2, cy - ch / 2, cx + cw / 2, cy + ch / 2, 4.14, 5.4, (0.08, 0.08, 0.09))]
+    # Nominal connector envelopes, not manufacturer-specific solid models.
+    lower = name == 'ADS1115'
+    z = -16.1 if lower else 11.04
+    sign = -1 if lower else 1
+    shapes = [box(x0,y0,x1,y1,z,z+sign*1.6,color),
+              box(cx-cw/2,cy-ch/2,cx+cw/2,cy+ch/2,z+sign*1.6,z+sign*2.86,(.08,.08,.09))]
+    if lower and os.getenv("U1_REMOVED"): shapes=[]
+    black=(.105,.118,.145)
+    gold=(.91,.73,.34)
+    for k,pin,c,r,n in L.pins:
+        if k != ('U1' if lower else 'U2'): continue
+        x,y=(c-ac)*P,(r-ar)*P
+        def block(w,a,b):
+            return box(x-w/2,y-w/2,x+w/2,y+w/2,a,b,black if w>1 else gold)
+        if lower and os.getenv('U1_REMOVED'):
+            shapes.extend([block(2.5,0,2.54),block(.64,2.54,-12.6)])
+        elif lower:
+            shapes.extend([block(2.5,0,2.54),block(.64,2.54,-12.6),block(2.5,z,z+8.5),block(.64,z,z-2.6)])
+        else:
+            shapes.extend([block(2.5,0,8.5),block(.64,-2.8,0),block(2.5,8.5,z),block(.64,z,z+2.6)])
+    return shapes
 
 
 def place_modules():
@@ -184,7 +203,6 @@ def place_modules():
     for pin, c, r, net in u1:
         add_pad(fp, pin, (c - c0) * P, (r - r0) * P, 'tht', net)
         expect('U1', pin, c, r)
-    model(fp, f'{LIB}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x10_P2.54mm_Vertical.step')
     model(fp, write_vrml('ads1115.wrl', module_body('ADS1115', (c0, r0), (0.10, 0.28, 0.62), (3.0, 3.0))))
     board.Add(fp)
 
@@ -194,8 +212,6 @@ def place_modules():
     for pin, c, r, net in u2:
         add_pad(fp, pin, (c - c0) * P, (r - r0) * P, 'tht', net)
         expect('U2', pin, c, r)
-    for dc in sorted({c - c0 for _, c, _, _ in u2}):
-        model(fp, f'{LIB}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x04_P2.54mm_Vertical.step', dx=dc * P)
     model(fp, write_vrml('iso1540.wrl', module_body('ISO1540', (c0, r0), (0.13, 0.12, 0.30), (5.0, 4.0))))
     board.Add(fp)
 
@@ -209,6 +225,7 @@ def place_headers():
             add_pad(fp, pin, (c - c0) * P, (r - r0) * P, 'tht', net)
             expect(ref, pin, c, r)
         model(fp, f'{LIB}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x{len(hp):02d}_P2.54mm_Vertical.step')
+        if ref=='X3': fp.Models()[-1].m_Rotation=pcbnew.VECTOR3D(0,0,90)
         if ref == 'JP1':                   # jumper cap: relays may engage
             model(fp, write_vrml('jumper.wrl', [box(-1.25, -1.27, 1.25, 3.81, 2.6, 8.6, (0.06, 0.06, 0.07))]))
         board.Add(fp)
@@ -232,14 +249,15 @@ def place_relays():
 def place_terminals():
     for ref, t in L.terminals.items():
         n = len(t['nets'])
-        last = t['r'] + 2 * (n - 1)       # turned +90 degrees: library pin row upwards, flanged side to the left
-        fp = footprint(ref, f'5.08 mm {n}P vertical', *hole_xy(t['c'], last), f'Terminal_1x{n:02d}_P5.08mm')
-        for i, net in enumerate(t['nets']):
-            add_pad(fp, str(i + 1), (n - 1 - i) * 2 * P, 0, 'tht', net, DRILL_BIG)
-            expect(ref, str(i + 1), t['c'], t['r'] + 2 * i)
+        rev=t['deg']==90
+        ax,ay=(t['c'], t['r']+(2*(n-1) if rev else 0))
+        fp=footprint(ref,f'5.08 mm {n}P vertical',*hole_xy(ax,ay),f'Terminal_1x{n:02d}_P5.08mm')
+        for pin,c,r,net in L.terminal_pins(ref):
+            add_pad(fp,pin,(abs(c-ax)+abs(r-ay))*P,0,'tht',net,DRILL_BIG)
+            expect(ref,pin,c,r)
         model(fp, f'{LIB}/Connector_Phoenix_MSTB.3dshapes/'
                   f'PhoenixContact_MSTBVA_2,5_{n}-G-5,08_1x{n:02d}_P5.08mm_Vertical.step')
-        fp.SetOrientationDegrees(90)
+        fp.SetOrientationDegrees(t['deg'])
         board.Add(fp)
 
 
@@ -303,7 +321,7 @@ def place_smd():
 
 # ---------------------------------------------------------------- perfboard, links, harness, outline
 def place_perfboard(owner, used):
-    fp = footprint('PB1', 'perfboard 2.54 mm, single-sided', *hole_xy(0, 0), 'Perfboard')
+    fp = footprint('PB1', 'perfboard 2.54 mm, double-sided', *hole_xy(0, 0), 'Perfboard')
     stripped = L.stripped_pads()
     for c, r in L.HOLES:
         if (c, r) in used:
@@ -314,19 +332,23 @@ def place_perfboard(owner, used):
 
 
 def place_jumpers():
-    for ref, net, (c0, r0), (c1, r1) in L.jumpers:
-        fp = footprint(ref, 'Insulated jumper under the board', *hole_xy(c0, r0), 'Insulated_jumper')
-        dx, dy = (c1 - c0) * P, (r1 - r0) * P
-        add_pad(fp, '1', 0, 0, 'tht', net)
-        add_pad(fp, '1', dx, dy, 'tht', net)
+    # The two ends are soldered to existing copper, with no second drilling.
+    for ref,net,a,b in L.jumpers:
+        fp=footprint(ref,'Insulated wire soldered onto existing pads',*hole_xy(*a),'Insulated_jumper')
+        dx,dy=(b[0]-a[0])*P,(b[1]-a[1])*P
+        add_pad(fp,'1',0,0,'bottom',net,size=1.1)
+        add_pad(fp,'1',dx,dy,'bottom',net,size=1.1)
         fp.SetDuplicatePadNumbersAreJumpers(True)
-        expect(ref, '1', c0, r0)
-        expect(ref, '1', c1, r1)
-        color = rgb('#5b4199')
-        route = [((c - c0) * P, (r - r0) * P, -3.4) for c, r in L.jumper_route((c0, r0), (c1, r1))]
-        route = [(0, 0, -1.6), *route, (dx, dy, -1.6)]
-        model(fp, write_vrml('jumper-' + ref + '.wrl',
-                             [rod(a, b, 0.55, color) for a, b in zip(route, route[1:])]))
+        expect(ref,'1',*a)
+        expect(ref,'1',*b)
+        power=net in L.MAINS
+        color=rgb('#ac4823' if power else '#69459e')
+        z=-1.60-L.wire_depth[ref]
+        route=[((x-a[0])*P,(y-a[1])*P,z) for x,y in L.jumper_route(a,b)]
+        lead=2 if power else 0
+        route=[(0,0,-1.6-lead),*route,(dx,dy,-1.6-lead)]
+        tips=[rod((x,y,-1.60),(x,y,-1.60-lead),.67,(.72,.72,.68)) for x,y in [(0,0),(dx,dy)]] if power else []
+        model(fp,write_vrml('jumper-'+ref+'.wrl',[rod(u,v,1.3 if power else .35,color) for u,v in zip(route,route[1:])]+tips))
         board.Add(fp)
 
 
@@ -350,9 +372,8 @@ def place_harness():
         x, y = c * P, r * P
         end = L.EDGE[0] * P - 8 if side == 'L' else L.EDGE[2] * P + 8
         color = rgb(NET_COLOR[net])
-        shapes.append(rod((x, y, 0.0), (x, y, 3.0), 0.75, color))
-        shapes.append(rod((x, y, 3.0), (end, y, 3.0), 0.75, color))
-        shapes.append(box(x - 0.8, y - 0.8, x + 0.8, y + 0.8, 2.25, 3.75, color))     # bend
+        # Short lead stubs, no assumption about loom routing outside this carrier.
+        shapes.append(rod((x,y,0),(x,y,8),.64,color))
     fp = footprint('W1', 'harness wires', *hole_xy(0, 0), 'Harness')
     model(fp, write_vrml('harness.wrl', shapes))
     board.Add(fp)
@@ -474,33 +495,44 @@ def check_pads():
 
 
 def check_fabrication(saved, owner):
-    copper, holes = {}, set()
+    copper={pcbnew.F_Cu:{},pcbnew.B_Cu:{}}
+    holes={}
+    large={(x,y) for dic,fn in [(L.terminals,L.terminal_pins),(L.relays,L.relay_pins)] for k in dic for _,x,y,n in fn(k)}
+    stripped=L.stripped_pads()
     for fp in saved.GetFootprints():
         for pad in fp.Pads():
             x, y = pcbnew.ToMM(pad.GetPosition().x), pcbnew.ToMM(pad.GetPosition().y)
             cell = round((x - X0) / P), round((y - Y0) / P)
             if math.dist((x, y), hole_xy(*cell)) > 0.001:
                 raise ValueError(f'{fp.GetReference()}.{pad.GetNumber()} is outside the grid')
-            if pad.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH:
-                holes.add(cell)
-            if pad.GetLayerSet().Contains(pcbnew.B_Cu):
-                names, sizes = copper.setdefault(cell, (set(), []))
-                names.add(pad.GetNetname())
-                sizes.append(pcbnew.ToMM(pad.GetSize(pcbnew.B_Cu).x))
-    grid = set(L.HOLES)
-    stripped = L.stripped_pads()
-    if holes != grid or copper.keys() != grid - stripped:
-        raise ValueError('the saved board does not match the physical grid and copper removal list')
-    for cell, (names, sizes) in copper.items():
-        if names != {owner.get(cell, '')} or not math.isclose(max(sizes), PAD, abs_tol=0.001):
-            raise ValueError(f'{L.ref(*cell)}: unexpected copper or net in the saved board')
+            if pad.GetAttribute() in (pcbnew.PAD_ATTRIB_NPTH,pcbnew.PAD_ATTRIB_PTH):
+                assert cell not in holes
+                plated=pad.GetAttribute()==pcbnew.PAD_ATTRIB_PTH
+                holes[cell]=plated
+                assert plated==(cell not in stripped|large)
+                diameter=DRILL_BIG if cell in large else DRILL
+                assert math.isclose(pcbnew.ToMM(pad.GetDrillSize().x),diameter,abs_tol=1e-5)
+                if not plated: continue
+            for layer in copper:
+                if pad.GetLayerSet().Contains(layer):
+                    names,sizes=copper[layer].setdefault(cell,(set(),[]))
+                    names.add(pad.GetNetname())
+                    sizes.append(pcbnew.ToMM(pad.GetSize(layer).x))
+    grid=set(L.HOLES)
+    assert set(holes)==grid
+    for layer,face in copper.items():
+        assert set(face)==grid-stripped
+        for cell,(names,sizes) in face.items():
+            assert names=={'' if cell in large and layer==pcbnew.F_Cu else owner.get(cell,'')} and math.isclose(max(sizes),PAD,abs_tol=.001), (layer,cell,names,sizes)
+    assert all(t.GetLayer()==pcbnew.B_Cu for t in saved.GetTracks())
+    print('F.Cu/B.Cu rings:',*[len(face) for face in copper.values()],'PTH:',sum(holes.values()),'enlarged:',len(large))
     outline, = [item for item in saved.GetDrawings() if item.GetLayer() == pcbnew.Edge_Cuts]
     left, top, right, bottom = L.EDGE
     for actual, expected_corner in ((outline.GetStart(), hole_xy(left, top)),
                                     (outline.GetEnd(), hole_xy(right, bottom))):
         if math.dist((pcbnew.ToMM(actual.x), pcbnew.ToMM(actual.y)), expected_corner) > 0.001:
             raise ValueError('the saved board outline does not match the cutting guide')
-    measured = L.insulation_distances(owner, grid - copper.keys())
+    measured = L.insulation_distances(owner, stripped)
     print(f'Physical grid {len(grid)} holes, {len(stripped)} stripped, insulation paths (mm): {measured}')
 
 
@@ -510,7 +542,6 @@ def drc():
                     '--refill-zones', '-o', str(report), str(OUT / f'{NAME}.kicad_pcb')],
                    check=True, capture_output=True)
     d = json.loads(report.read_text())
-    report.unlink()
     items = [(v['severity'], v['type'], v['description'], [i['description'] for i in v['items']])
              for v in d.get('violations', [])]
     unconnected = [(v['description'], [i['description'] for i in v['items']]) for v in d.get('unconnected_items', [])]
@@ -518,11 +549,12 @@ def drc():
 
 
 VIEWS = {
-    'top': (['--side', 'top', '--zoom', '0.76'], 1500, 2000),
-    'bottom': (['--side', 'bottom', '--zoom', '0.76'], 1500, 2000),
+    'top': (['--side', 'top', '--zoom', '0.86'], 1200, 1440),
+    'bottom': (['--side', 'bottom', '--zoom', '0.86'], 1200, 1440),
     'iso-front': (['--rotate', '-50,0,-30', '--perspective', '--zoom', '0.85'], 2000, 1500),
     'iso-back': (['--rotate', '-50,0,150', '--perspective', '--zoom', '0.85'], 2000, 1500),
-    'side': (['--side', 'front', '--zoom', '2.2'], 2000, 700),
+    'side': (['--side', 'left', '--zoom', '1.04'], 1500, 980),
+    'rear': (['--rotate', '130,0,-28', '--perspective', '--zoom', '0.77'], 1500, 1250),
 }
 
 
@@ -558,7 +590,7 @@ def main():
     used = {(c, r) for part, _, c, r, _ in L.pins}
     used |= {(c, r) for k in L.relays for _, c, r, _ in L.relay_pins(k)}
     used |= {(c, r) for t in L.terminals for _, c, r, _ in L.terminal_pins(t)}
-    used |= {p for _, _, a, b in L.jumpers for p in (a, b)}
+
     place_modules()
     place_headers()
     place_relays()

@@ -1,0 +1,303 @@
+{
+ "holes": 432,
+ "assigned": 115,
+ "strip": 214,
+ "model": {
+  "stock_compact": 10.7,
+  "mains_lv": 10.7,
+  "mains_mains": 3.08
+ },
+ "cases_mm": {
+  "clear": {
+   "mains_lv": {
+    "mm": 10.7,
+    "between": [
+     "Compact",
+     "PNC"
+    ],
+    "path": [
+     "E13",
+     "E18"
+    ]
+   },
+   "mains_mains": {
+    "mm": 3.08,
+    "between": [
+     "PNC",
+     "VNC"
+    ],
+    "path": [
+     "E18",
+     "G18",
+     "H18"
+    ]
+   },
+   "stock_compact": {
+    "mm": 10.7,
+    "between": [
+     "Compact",
+     "Stock"
+    ],
+    "path": [
+     "D7",
+     "D2"
+    ]
+   }
+  },
+  "barrels": {
+   "mains_lv": {
+    "mm": 3.08,
+    "between": [
+     "Compact",
+     "PNC"
+    ],
+    "path": [
+     "B11",
+     "A11",
+     "A12",
+     "A13",
+     "A14",
+     "A15",
+     "A16",
+     "A17",
+     "A18",
+     "B18"
+    ]
+   },
+   "mains_mains": {
+    "mm": 0,
+    "between": [
+     "PNC",
+     "PNO"
+    ],
+    "path": [
+     "B18",
+     "A18",
+     "A19",
+     "A20",
+     "A21",
+     "A22",
+     "B22"
+    ]
+   },
+   "stock_compact": {
+    "mm": 4.62,
+    "between": [
+     "Compact",
+     "Stock"
+    ],
+    "path": [
+     "B11",
+     "A11",
+     "A10",
+     "A9",
+     "A8",
+     "A7",
+     "A6",
+     "A5",
+     "A4",
+     "A3",
+     "A2",
+     "B2",
+     "C2",
+     "D2"
+    ]
+   }
+  },
+  "top_left": {
+   "mains_lv": {
+    "mm": 0,
+    "between": [
+     "Stock",
+     "VNC"
+    ],
+    "path": [
+     "D2",
+     "C2",
+     "B2",
+     "A2",
+     "A3",
+     "A4",
+     "A5",
+     "A6",
+     "A7",
+     "A8",
+     "A9",
+     "A10",
+     "A11",
+     "A12",
+     "A13",
+     "A14",
+     "A15",
+     "A16",
+     "A17",
+     "B17",
+     "C17",
+     "D17",
+     "E17",
+     "F17",
+     "F18",
+     "G18",
+     "H18"
+    ]
+   },
+   "mains_mains": {
+    "mm": 0,
+    "between": [
+     "PNC",
+     "PNO"
+    ],
+    "path": [
+     "B18",
+     "A18",
+     "A19",
+     "A20",
+     "A21",
+     "A22",
+     "B22"
+    ]
+   },
+   "stock_compact": {
+    "mm": 0,
+    "between": [
+     "Compact",
+     "Stock"
+    ],
+    "path": [
+     "B11",
+     "A11",
+     "A10",
+     "A9",
+     "A8",
+     "A7",
+     "A6",
+     "A5",
+     "A4",
+     "A3",
+     "A2",
+     "B2",
+     "C2",
+     "D2"
+    ]
+   }
+  }
+ },
+ "pad_diameter_mm": {
+  "1.8": {
+   "mains_lv": 10.9,
+   "mains_mains": 3.28,
+   "stock_compact": 10.9
+  },
+  "1.9": {
+   "mains_lv": 10.8,
+   "mains_mains": 3.18,
+   "stock_compact": 10.8
+  },
+  "2.0": {
+   "mains_lv": 10.7,
+   "mains_mains": 3.08,
+   "stock_compact": 10.7
+  },
+  "2.1": {
+   "mains_lv": 10.6,
+   "mains_mains": 2.98,
+   "stock_compact": 10.6
+  },
+  "2.2": {
+   "mains_lv": 10.5,
+   "mains_mains": 2.88,
+   "stock_compact": 10.5
+  },
+  "2.3": {
+   "mains_lv": 10.4,
+   "mains_mains": 2.78,
+   "stock_compact": 10.4
+  }
+ },
+ "jumper_jacket_gap_mm": [
+  [
+   0.25,
+   "W2",
+   "W3"
+  ],
+  [
+   0.25,
+   "W7",
+   "W8"
+  ],
+  [
+   0.3,
+   "W4",
+   "W6"
+  ],
+  [
+   0.3,
+   "W9",
+   "W10"
+  ],
+  [
+   0.316,
+   "W3",
+   "W5"
+  ],
+  [
+   0.316,
+   "W4",
+   "W5"
+  ]
+ ],
+ "jumper_to_other_domain_mm": {
+  "W2": [
+   11.35,
+   "D7"
+  ],
+  "W3": [
+   11.35,
+   "E7"
+  ],
+  "W4": [
+   11.35,
+   "F7"
+  ],
+  "W5": [
+   11.05,
+   "G7"
+  ],
+  "W6": [
+   12.33,
+   "G7"
+  ],
+  "W7": [
+   11.35,
+   "I9"
+  ],
+  "W8": [
+   13.89,
+   "Q10"
+  ],
+  "W9": [
+   11.35,
+   "L5"
+  ],
+  "W10": [
+   11.35,
+   "N16"
+  ],
+  "W11": [
+   11.35,
+   "I18"
+  ],
+  "W12": [
+   11.23,
+   "N16"
+  ],
+  "W13": [
+   10.81,
+   "N11"
+  ],
+  "W14": [
+   15.59,
+   "P11"
+  ]
+ }
+}
