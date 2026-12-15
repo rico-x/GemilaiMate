@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Generate the GitHub Pages landing page and the Compact overview, purchase and assembly pages.
 
-Everything is derived from hardware/shield-compact (design.json, manufacturing CSVs, manifest, previews),
-so the pages cannot drift from the board; --check fails when a committed page is stale.
+Pages use hardware/shield-compact plus the documented 0.3.1 assembly substitutions.
+--check fails when a committed page is stale.
 Standard library only: the Pages workflow runs it on a bare runner.
 """
 from pathlib import Path
@@ -28,7 +28,8 @@ CAUTION = {
     "U3": "SOT-223, выводы 1 IN · 2 GND/таб · 3 OUT. AMS1117 — другая распиновка",
     "U6": "<b>SOIC-14</b> (суффикс D/DR). DIP-14 (N) не встанет",
     "U7": "<b>PCA9634D</b>, SOIC-20W. PCA9685 — другая микросхема",
-    "R8": "<b>1,58 кОм 1%</b> задаёт ID=4. 1,2 кОм от carrier не подходит",
+    "R7": "Верхнее плечо делителя ID, от DETECT_EN к BOARD_ID",
+    "R8": "Нижнее плечо делителя ID, от BOARD_ID к GND",
     "F1": "PTC 1206 на <b>0,5 А</b>, не стеклянный 5×20",
     "F2": "PTC 1206 на <b>1,5 А</b>, не стеклянный 5×20",
     "C6": "Диэлектрик C0G/NP0",
@@ -59,6 +60,27 @@ def load():
     return dict(d=d, rev=rev["revision"], date=rev["date"], man=man, parts=parts, under=under,
                 smd=rows("BOM-SMD.csv"), tht=rows("BOM-THT.csv"), ext=rows("BOM-EXTERNAL.csv"),
                 harn=rows("HARNESSES.csv"), pinout=rows("PINOUT.csv"))
+
+
+def apply_id_plan(D):
+    """Use the December 15 divider for hand assembly and purchasing only."""
+    if D["rev"] != "0.3.1":
+        raise ValueError("Review Compact ID divider for the new revision")
+    for ref, old, value, mpn in (("R7", "10k 1%", "2k 1%", "RC0805FR-072KL"),
+                                 ("R8", "1.58k 1%", "330R 1%", "RC0805FR-07330RL")):
+        part = D["parts"][ref]  # Same object as in the placement map.
+        row, = (r for r in D["smd"] if ref in r["Designators"].split())
+        if part["value"] != old or row["Value"] != old:
+            raise ValueError(f"Review assembly substitution for {ref}")
+        part.update(value=value, mpn=mpn)
+        refs = row["Designators"].split()
+        refs.remove(ref)
+        if refs:
+            # Append the split row to preserve existing purchase checklist indices.
+            row.update(Designators=" ".join(refs), Quantity_1_PCB=str(len(refs)), Quantity_5_PCB=str(5 * len(refs)))
+            row = dict(row, Designators=ref, Quantity_1_PCB="1", Quantity_5_PCB="5")
+            D["smd"].append(row)
+        row.update(Value=value, MPN_example=mpn)
 
 
 def pkg(fp):
@@ -435,17 +457,21 @@ def purchase(D):
         if under:
             note += ("; " if note else "") + "часть под " + ", ".join(under)
         stock = OLD_KIT.get(r["Value"], 0)
+        key = refs[0] + "-dec15" if refs[0] in ("R7", "R8") else f"smd{i}"
         qa = urllib.parse.quote(search_query(r).replace(" ", "-"))
         ql = urllib.parse.quote(r["MPN_example"].split(",")[0])
         smd_rows.append(
-            f'<tr data-q="{q}" data-small="{int(small)}" data-stock="{stock}" data-key="smd{i}">'
+            f'<tr data-q="{q}" data-small="{int(small)}" data-stock="{stock}" data-key="{key}">'
             f'<td><input type="checkbox" aria-label="Куплено: {esc(r["Value"])}"></td>'
             f'<td><b>{esc(r["Value"])}</b><div class="note">{note}</div></td><td class="fp">{esc(pkg(r["Footprint"]))}</td>'
             f'<td class="refs">{esc(" ".join(refs))}</td><td class="mono">{esc(r["MPN_example"])}</td>'
             f'<td class="num">{q}</td><td class="num tot">{q}</td><td class="num buy">{q}</td>'
             f'<td class="noprint srch"><a href="https://www.aliexpress.com/w/wholesale-{qa}.html">Ali</a> · '
             f'<a href="https://www.lcsc.com/search?q={ql}">LCSC</a></td></tr>')
-    smd = ('<section class="sheet" id="smd"><h2>SMD на плату</h2><p>Все SMD — сверху. Корпуса строго как в таблице: '
+    smd = ('<section class="sheet" id="smd"><h2>SMD на плату</h2>'
+           '<p class="warn">В расчёт включена замена пары из BOM 0.3.1 (10 кОм и 1,58 кОм) '
+           'на <b>R7 2 кОм и R8 330 Ом</b>, оба 0805, 1%. Остальные 14 резисторов 10 кОм без изменений.</p>'
+           '<p>Все SMD — сверху. Корпуса строго как в таблице: '
            'площадки рассчитаны на ручную пайку, 0603 и TSSOP не подходят. «С запасом» добавляет процент к мелочи '
            '(резисторы, конденсаторы, SOT, SMA) и округляет вверх.</p><div class="scroll"><table id="smdt">'
            '<tr><th></th><th>Номинал</th><th>Корпус</th><th>Позиции</th><th>Пример MPN</th><th class="num">На 1</th>'
@@ -534,7 +560,7 @@ def purchase(D):
                 '<li><b>ESP32-S3 DevKit</b> не ставится на Compact — нужен голый WROOM-1-<b>N16R8</b>.</li>'
                 '<li><b>SN74AHCT125N</b> (DIP-14) не встанет на U6 — нужен SN74AHCT125<b>DR</b> (SOIC-14).</li>'
                 '<li><b>AMS1117</b> не заменяет AP7361C-33E-13: другая распиновка.</li>'
-                '<li><b>R8 = 1,58 кОм</b>: от него зависит определение платы (ID=4).</li>'
+                '<li>Для ID=4 ставить <b>R7 2 кОм и R8 330 Ом</b> вместе. <a href="compact-assembly.html#id">Шаг 5</a>.</li>'
                 '<li>Предохранители F1/F2 — <b>PTC 1206</b>; F1 на 0,5 А и F2 на 1,5 А не перепутать.</li>'
                 '<li>Нужен точный <b>HRO TYPE-C-31-M-12</b>; другие 16-контактные USB-C отличаются посадкой.</li>'
                 '<li>Старый крепёж M3 не входит в отверстия Ø2,2 мм — нужен нейлоновый <b>M2</b>.</li>'
@@ -649,9 +675,13 @@ def steps(D):
                      "появляется устройство Espressif USB JTAG/serial.",
                      "<code>python -m esptool --port ПОРТ flash_id</code> показывает ESP32-S3 и размер Flash 16MB."]),
         dict(id="id", title="ID платы и вход давления", refs=ident,
-             text=["R7 10 кОм и <b>R8 1,58 кОм</b> задают ID=4: по нему оригинальная прошивка выбирает профиль платы. "
-                   "C6 10 нФ — C0G.", "R9 1 кОм и C9 100 нФ — RC-фильтр давления на A0 ADS1115."],
-             checks=["R8 измерен до пайки: 1,56–1,60 кОм."]),
+             text=["Для ID=4 установить <b>R7 2 кОм</b> между DETECT_EN и BOARD_ID и <b>R8 330 Ом</b> между BOARD_ID и GND. "
+                   "Оба резистора 0805, 1%. Заменять парой. В производственном BOM 0.3.1 остались 10 кОм и 1,58 кОм соответственно.",
+                   "После перепайки на стенде при шести сбросах получили 472–474 мВ и ID=4 с первой попытки. "
+                   f'<a href="{BLOB}docs/compact-bench-2026-12-15.md">Протокол 15.12.2026</a>.',
+                   "C6 10 нФ — C0G. R9 1 кОм и C9 100 нФ — RC-фильтр давления на A0 ADS1115."],
+             checks=["До пайки измерен R7 (1,98–2,02 кОм).", "До пайки измерен R8 (326,7–333,3 Ом)."],
+             check_id="id-dec15"),
         dict(id="logic", title="Микросхемы и транзисторы", refs=logic,
              text=["Все корпуса — вывод 1 к точке шелкографии. Для SOIC сначала прихватить один угловой вывод, выровнять, "
                    "затем противоположный угол и остальные.",
@@ -743,6 +773,8 @@ def assembly(D):
               "Порядок рассчитан на ручную пайку: сначала все SMD сверху, затем "
               "гнёзда модулей и кабельные разъёмы, модули — последними. Интерактивная версия с картами позиций и "
               f"отметками: [{PAGES}compact-assembly.html]({PAGES}compact-assembly.html).\n")
+    md.append("**Изменение от 15.12.2026.** До раскладки SMD отложите для шага 5 пару **R7 2 кОм и R8 330 Ом** (0805, 1%). "
+              "Остальные резисторы 10 кОм ставьте по таблицам.\n")
     md.append("**Помпу и клапан на машине не испытывали.** На da4707a7 после сброса Compact лампа не загоралась повторно. "
               "При отключении LilyGo лампа гасла примерно через 24 с. [Протокол 15.12.2026](compact-bench-2026-12-15.md).\n")
     md.append("Печать 1:1: [сверху](../hardware/shield-compact/previews/assembly-1to1.pdf), "
@@ -760,7 +792,8 @@ def assembly(D):
                      '<th class="num">Шт.</th></tr>' + "".join(
                          f'<tr><td class="refs">{esc(r)}</td><td>{esc(v)}</td><td class="fp">{esc(p)}</td><td>{esc(o)}</td>'
                          f'<td class="num">{n}</td></tr>' for r, v, p, o, n in rows) + "</table></div>")
-        checks = "".join(f'<li><input type="checkbox" id="{s["id"]}-{k}"><span><label for="{s["id"]}-{k}">{c}</label></span></li>'
+        check_id = s.get("check_id", s["id"])
+        checks = "".join(f'<li><input type="checkbox" id="{check_id}-{k}"><span><label for="{check_id}-{k}">{c}</label></span></li>'
                          for k, c in enumerate(s["checks"]))
         title = f'Шаг {i}: {s["title"]}'
         if side == "front":
@@ -794,6 +827,8 @@ def assembly(D):
     intro = ('<div class="grid2"><section class="sheet"><h2>Порядок</h2><ol>' + "".join(toc) + '</ol>'
              '<p class="progress noprint" id="progress"></p></section>'
              '<section class="sheet"><h2>Перед началом</h2>'
+             '<p class="warn">До раскладки SMD отложите для <a href="#id">шага 5</a> пару '
+             '<b>R7 2 кОм и R8 330 Ом</b> (0805, 1%). Остальные резисторы 10 кОм ставьте по таблицам.</p>'
              f'<p>{smd_total} SMD-деталей сверху, затем гнёзда модулей и кабельные JST снизу. Модули ставятся последними: '
              'часть SMD находится под ними.</p>'
              '<p class="warn"><b>Самые трудные места</b> — центральная земля WROOM и USB-C с шагом 0,5 мм. Если нет нижнего '
@@ -859,6 +894,7 @@ def md_link(url):
 
 def build():
     D = load()
+    apply_id_plan(D)
     a_html, a_md = assembly(D)
     return {R / "docs/index.html": landing(D), R / "docs/compact.html": overview(D),
             R / "docs/compact-purchase.html": purchase(D), R / "docs/compact-assembly.html": a_html,
