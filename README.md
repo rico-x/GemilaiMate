@@ -2,9 +2,9 @@
 
 **Gemilai 3007Z · carrier v0.1 / shield v0.2.4 / Compact 0.3.1 · Rico-X**
 
-> **На стенде Compact проверены RobotDyn и SSR на лампе, отключение по таймауту BLE и холодный старт. При сбросе Compact во время пролива оба выхода повторно включились после восстановления связи. До исправления прошивки дисплея и повторной приёмки подключать помпу и клапан рано.**
+> **Compact 0.3.1 · [стенд 15.12.2026](docs/compact-bench-2026-12-15.md).** На паре прошивок `da4707a7` повторный запуск J8/J9 после сброса Compact не воспроизвёлся. При отключении питания LilyGo лампа на J8, J9 и J10 гасла примерно через 24 с. Штатные нагрузки машины не испытывались.
 
-На низковольтном стенде с официальным GaggiMate v1.10.0 проверены датчики и связь. На Compact после установки R43 **1 кОм** ADS1115 выдавал **500 отсчётов/с без ошибок и пропусков**.
+На Compact с R43 **1 кОм** 4 декабря ADS1115 выдавал 500 отсчётов/с без ошибок и пропусков в двух окнах по 10 с. После обновления 15 декабря в пяти окнах получено 489,6–500 отсчётов/с без ошибок чтения, в трёх окнах зарегистрированы пропуски.
 
 [Стенд Compact от 07.12.2026](docs/compact-bench-2026-12-07.md) · [Измерительная часть Compact и замена R43](docs/compact-bench-2026-12-04.md) · [Стенд Shield](docs/shield-bench-2026-12-01.md).
 
@@ -12,7 +12,7 @@
 
 **Сайт проекта: [rico-x.github.io/GemilaiMate](https://rico-x.github.io/GemilaiMate/)** — все платы, схемы подключения с 3D, закупка и пошаговый монтаж Compact.
 
-Этот репозиторий — единственный источник по железу: KiCad, Gerber, BOM, жгуты, сборка, закупка, стендовые протоколы и сайт. Прошивка дисплея развивается в форке [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware), контроллер работает на официальном GaggiMate.
+В этом репозитории хранятся KiCad, Gerber, BOM, жгуты, инструкции по сборке, стендовые протоколы и сайт. Исходники дисплея и контроллера для испытаний 15 декабря находятся в [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware).
 
 ## Три варианта платы
 
@@ -74,7 +74,7 @@
 - [Описание, допуски, питание, GPIO и приёмка](docs/compact-shield.md), [требования](docs/plans/compact-shield.md), [размеры компонентов](docs/component-dimensions.md).
 - KiCad: [`hardware/shield-compact/gemilaimate-compact.kicad_pro`](hardware/shield-compact/gemilaimate-compact.kicad_pro). Производство: [Gerber ZIP, BOM, CPL, жгуты](hardware/shield-compact/manufacturing/). Печать 1:1: [сверху](hardware/shield-compact/previews/assembly-1to1.pdf), [снизу](hardware/shield-compact/previews/assembly-bottom-1to1.pdf).
 
-Контроллер — официальный GaggiMate v1.10.0 с профилем Pro PCB Rev 1.1 (проверен на стенде), дисплей — из [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware). Самые трудные места ручной сборки — центральная земля WROOM и USB-C с шагом 0,5 мм. Реальные модули-клоны не замерены: до заказа приложить их к печати 1:1.
+Профиль Pro PCB Rev 1.1 проверен с официальным контроллером GaggiMate v1.10.0 и с контроллером из [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware). Самые трудные места ручной сборки — центральная земля WROOM и USB-C с шагом 0,5 мм. Реальные модули-клоны не замерены: до заказа приложить их к печати 1:1.
 
 ![Compact: номинальная компоновка](hardware/shield-compact/previews/assembled-front.png)
 
