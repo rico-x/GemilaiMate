@@ -79,7 +79,7 @@ LABELS = {  # lid labels, the names from the back silkscreen
 FLOOR_TEXT = [
     ("GemilaiMate COMPACT 0.3.1", 4.2),
     ("github.com/Rico-X/GemilaiMate", 3.2),
-    ("Rico-X  CC BY-NC-SA 4.0", 3.2),
+    ("Rico-X  MIT License", 3.2),
     ("ENCLOSURE A  PETG  NO MAINS", 3.2),
 ]
 FONTS = [

@@ -100,4 +100,8 @@
 | `tools/` | Генераторы страниц, экспорт и проверки аппаратных файлов, сверка с профилями GaggiMate |
 | `docs/` | Документация текущей версии и страницы GitHub Pages |
 
-Адаптация под Gemilai, платы и сопровождение: **Rico-X**. Код основан на GaggiMate авторства jniebuhr и участников проекта; изменения и лицензии указаны в [NOTICE](NOTICE.md) и [LICENSE](LICENSE.md). Это независимая адаптация, без заявления о проверенной совместимости или одобрении исходными авторами.
+## Лицензия
+
+**Rico-X** разработал платы Carrier, Shield, Compact и NTC Tap для Gemilai 3007Z. На собственные разработки проекта распространяется [лицензия MIT](LICENSE.md). Она охватывает схемы, разводку плат, производственные файлы, корпус, скрипты и документацию.
+
+Прошивка [GemilaiMate-Firmware](https://github.com/rico-x/GemilaiMate-Firmware) — отдельный форк [GaggiMate](https://github.com/jniebuhr/gaggimate) под [CC BY-NC-SA 4.0](https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/LICENSE.md). Условия для библиотек KiCad, сторонних материалов и предыдущих версий приведены в [NOTICE.md](NOTICE.md).

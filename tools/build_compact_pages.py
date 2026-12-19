@@ -193,7 +193,10 @@ def page(D, *, title, desc, h1, lead, stamp, current, meta, body, script=""):
     t = (R / "tools/compact_pages_template.html").read_text()
     footer = (f'GemilaiMate · Rico-X · <a href="{GH}">github.com/Rico-X/GemilaiMate</a>. Страница собрана '
               f'<code>tools/build_compact_pages.py</code> из файлов Compact {D["rev"]} ({D["date"]}). '
-              'Код основан на GaggiMate (jniebuhr и участники); лицензии — в NOTICE.md и LICENSE.md.')
+              f'Платы и документация — <a href="{BLOB}LICENSE.md">MIT</a>. '
+              '<a href="https://github.com/rico-x/GemilaiMate-Firmware/blob/gemilaimate/LICENSE.md">'
+              'Прошивка на базе GaggiMate — CC BY-NC-SA 4.0</a>. '
+              f'<a href="{BLOB}NOTICE.md">Авторы и сторонние материалы</a>.')
     for k, v in (("TITLE", title), ("DESC", desc), ("H1", h1), ("LEAD", lead), ("STAMP", stamp), ("NAV", nav(current)),
                  ("META", meta), ("BODY", body), ("FOOTER", footer), ("SCRIPT", script)):
         t = t.replace(f"%%{k}%%", v)
