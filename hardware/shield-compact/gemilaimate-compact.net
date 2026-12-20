@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/work/hardware/shield-compact/gemilaimate-compact.kicad_sch")
-		(date "2026-12-04T19:13:58")
+		(date "2026-12-20T16:46:07")
 		(tool "Eeschema 10.0.7")
 		(sheet
 			(number "1")
@@ -1558,7 +1558,7 @@
 		)
 		(comp
 			(ref "R7")
-			(value "10k 1%")
+			(value "2k 1%")
 			(footprint "GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder")
 			(fields
 				(field
@@ -1604,7 +1604,7 @@
 		)
 		(comp
 			(ref "R8")
-			(value "1.58k 1%")
+			(value "330R 1%")
 			(footprint "GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder")
 			(fields
 				(field
@@ -7978,7 +7978,7 @@
 				(field
 					(name "Reference") "R8")
 				(field
-					(name "Value") "1.58k 1%")
+					(name "Value") "330R 1%")
 				(field
 					(name "Footprint") "GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder")
 				(field
@@ -8008,7 +8008,7 @@
 				(field
 					(name "Reference") "R7")
 				(field
-					(name "Value") "10k 1%")
+					(name "Value") "2k 1%")
 				(field
 					(name "Footprint") "GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder")
 				(field

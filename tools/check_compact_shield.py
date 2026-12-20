@@ -14,6 +14,8 @@ def main():
    name=str(model[1]);assert name.startswith('${KIPRJMOD}/') and (H/name.split('}/',1)[1]).is_file(),name
  for f in children(pcb,'footprint'):
   ref=next(x[2] for x in children(f,'property') if x[1]=='Reference')
+  if ref in ('R7','R8'):
+   assert next(x[2] for x in children(f,'property') if x[1]=='Value')==parts[aliases[ref]]['value']
   alias=aliases.get(ref,ref)
   for pad in children(f,'pad'):
    if not pad[1]:continue
@@ -81,10 +83,12 @@ def main():
   fp=c['source_footprint']
   assert '0603' not in fp and 'TSSOP' not in fp,(c['ref'],fp)
   if fp.split(':')[0] in ['Resistor_SMD','Capacitor_SMD','Fuse','Diode_SMD'] or ':SOT-23' in fp:assert 'hand' in fp.lower(),(c['ref'],fp)
- assert parts['R_ID_TOP']['value']=='10k 1%' and parts['R_ID_LOW']['value']=='1.58k 1%'
- # ID=4 window is 400-499 mV (round(mV/100-0.5)); keep >=15 mV on both sides.
- vmin=3.3*.95*(1580*.99)/(10000*1.01+1580*.99)
- vmax=3.3*1.05*(1580*1.01)/(10000*.99+1580*1.01)
+ # Independent checks of the fitted divider, including the mandatory pair selection.
+ assert parts['R_ID_TOP']['value']=='2k 1%' and parts['R_ID_LOW']['value']=='330R 1%'
+ ratio=json.loads((H/'revision.json').read_text())['id_pair_min_ratio']
+ assert ratio==6.15 and ratio<=2020/326.7
+ vmin=3.135/(1+2020/326.7+2020/30000)
+ vmax=3.465/(1+ratio)
  assert .415<vmin<vmax<.485,(vmin,vmax)
  assert d['size_mm']==json.loads((H/'layout-config.json').read_text())['size_mm'] and d['copper_layers']==2 and d['board_id']==4
  assert d['hardware_tested'] is False and d['manufacturing_release'] is False
@@ -178,7 +182,20 @@ def main():
  assert manifest['hardware_tested'] is False and manifest['manufacturing_release'] is False
  assert manifest['bench_validation']==revision['bench_validation']
  assert (R/manifest['bench_validation']['report']).is_file()
- r43=next(row for row in csv.DictReader((H/'manufacturing/BOM.csv').open()) if row['Reference']=='R43')
+ assert manifest['id_pair_min_ratio']==ratio
+ bom={row['Reference']:row for row in csv.DictReader((H/'manufacturing/BOM.csv').open())}
+ smd=list(csv.DictReader((H/'manufacturing/BOM-SMD.csv').open()))
+ components={str(value(c,'ref')):str(value(c,'value')) for c in children(netlist,'components')[0][1:]}
+ for ref,alias,mpn in [('R7','R_ID_TOP','RC0805FR-072KL'),('R8','R_ID_LOW','RC0805FR-07330RL')]:
+  group,=[r for r in smd if ref in r['Designators'].split()]
+  placement,=[r for r in placements if r['Designator']==ref]
+  assert parts[alias]['designator']==ref and bom[ref]['Function_alias']==alias
+  assert parts[alias]['value']==components[ref]==bom[ref]['Description']==group['Value']==placement['Comment']
+  assert mpn==parts[alias]['mpn']==bom[ref]['MPN_example']==group['MPN_example']
+  for row in (bom[ref],group):
+   assert row['Quantity_1_PCB']=='1' and row['Quantity_5_PCB']=='5'
+   assert f'R7/R8 >= {ratio}' in row['Assembly_note']
+ r43=bom['R43']
  assert r43['Description']==parts['R_OE']['value'] and r43['MPN_example']==parts['R_OE']['mpn']
  print('PASS compact: physical package pins, schematic parity, memory/ID, GPIO reservations, marking order, saved ERC/DRC and hashes')
 if __name__=='__main__':main()

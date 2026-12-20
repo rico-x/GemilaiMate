@@ -11,5 +11,6 @@
     "pressure_response_verified": false,
     "bom_as_exported_tested": false,
     "report": "docs/compact-bench-2026-12-04.md"
-  }
+  },
+  "id_pair_min_ratio": 6.15
 }

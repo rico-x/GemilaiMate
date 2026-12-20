@@ -133,7 +133,7 @@
       (place R13 57500 -50324.999 front 0 (PN "100k 1%"))
       (place R28 33000 -19825 front 0 (PN 0R))
       (place R31 60000 -21349.999 front 0 (PN "180R 1%"))
-      (place R8 30500 -17588.333 front 0 (PN "1.58k 1%"))
+      (place R8 30500 -17588.333 front 0 (PN "330R 1%"))
     )
     (component GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder::1
       (place R3 8000 -34566.666 front -90 (PN "22R 1%"))
@@ -142,7 +142,7 @@
       (place R30 51000 -20333.333 front -90 (PN "4.7k 1%"))
       (place R19 41500 -49816.666 front -90 (PN "10k 1%"))
       (place R37 40000 -35583.333 front -90 (PN "100R 1%"))
-      (place R7 29500 -14436.666 front -90 (PN "10k 1%"))
+      (place R7 29500 -14436.666 front -90 (PN "2k 1%"))
       (place R39 54000 -20841.666 front -90 (PN "470R 1%"))
     )
     (component GemilaiMateCompact:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder::2

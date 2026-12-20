@@ -99,8 +99,8 @@ r('R_BOOT','10k 1%',(27,17),'+3V3','BOOT')
 for ref,label,xy,net in [('SW_RESET','RESET',(34,17),'EN'),('SW_BOOT','BOOT',(40,17),'BOOT')]:
     part(ref,label,'Button_Switch_SMD:SW_SPST_TL3342',xy,
          {1:net,2:'GND'},section='Boot')
-r('R_ID_TOP','10k 1%',(26.5,10),'DETECT_EN','BOARD_ID')
-r('R_ID_LOW','1.58k 1%',(30.5,10),'BOARD_ID','GND')
+r('R_ID_TOP','2k 1%',(26.5,10),'DETECT_EN','BOARD_ID')
+r('R_ID_LOW','330R 1%',(30.5,10),'BOARD_ID','GND')
 c('C_ID','10nF 50V C0G',(30.5,13),'BOARD_ID')
 
 c('C_LVA','100nF 50V X7R',(71,51),'+3V3')
@@ -256,7 +256,7 @@ for component in PARTS:
 
 # Procurement examples; substitute only after checking value, dielectric,
 # voltage and the exact package. No marketplace seller is implied by an MPN.
-_res={'5.1k 1%':'5K1L','22R 1%':'22RL','10k 1%':'10KL','1.58k 1%':'1K58L','1k 1%':'1KL',
+_res={'5.1k 1%':'5K1L','22R 1%':'22RL','10k 1%':'10KL','2k 1%':'2KL','330R 1%':'330RL','1k 1%':'1KL',
       '100k 1%':'100KL','47k 1%':'47KL','4.7k 1%':'4K7L','180R 1%':'180RL','100R 1%':'100RL','470R 1%':'470RL'}
 _caps={'10uF 16V X7R':'GRM31CR71C106KAC7L','100nF 50V X7R':'GRM21BR71H104KA01L',
        '1uF 16V X7R':'GRM21BR71C105KA01L','10nF 50V C0G':'GRM2165C1H103JA01D'}

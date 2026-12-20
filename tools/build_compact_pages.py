@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate the GitHub Pages landing page and the Compact overview, purchase and assembly pages.
 
-Pages use hardware/shield-compact plus the documented 0.3.1 assembly substitutions.
+Pages use hardware/shield-compact including the production BOM and pair selection rule.
 --check fails when a committed page is stale.
 Standard library only: the Pages workflow runs it on a bare runner.
 """
@@ -60,27 +60,6 @@ def load():
     return dict(d=d, rev=rev["revision"], date=rev["date"], man=man, parts=parts, under=under,
                 smd=rows("BOM-SMD.csv"), tht=rows("BOM-THT.csv"), ext=rows("BOM-EXTERNAL.csv"),
                 harn=rows("HARNESSES.csv"), pinout=rows("PINOUT.csv"))
-
-
-def apply_id_plan(D):
-    """Use the December 15 divider for hand assembly and purchasing only."""
-    if D["rev"] != "0.3.1":
-        raise ValueError("Review Compact ID divider for the new revision")
-    for ref, old, value, mpn in (("R7", "10k 1%", "2k 1%", "RC0805FR-072KL"),
-                                 ("R8", "1.58k 1%", "330R 1%", "RC0805FR-07330RL")):
-        part = D["parts"][ref]  # Same object as in the placement map.
-        row, = (r for r in D["smd"] if ref in r["Designators"].split())
-        if part["value"] != old or row["Value"] != old:
-            raise ValueError(f"Review assembly substitution for {ref}")
-        part.update(value=value, mpn=mpn)
-        refs = row["Designators"].split()
-        refs.remove(ref)
-        if refs:
-            # Append the split row to preserve existing purchase checklist indices.
-            row.update(Designators=" ".join(refs), Quantity_1_PCB=str(len(refs)), Quantity_5_PCB=str(5 * len(refs)))
-            row = dict(row, Designators=ref, Quantity_1_PCB="1", Quantity_5_PCB="5")
-            D["smd"].append(row)
-        row.update(Value=value, MPN_example=mpn)
 
 
 def pkg(fp):
@@ -451,7 +430,8 @@ def search_query(row):
 def purchase(D):
     parts = D["parts"]
     smd_rows = []
-    for i, r in enumerate(D["smd"]):
+    # Preserve purchase checklist keys. The old plan appended R7 after all BOM rows.
+    for i, r in enumerate(sorted(D["smd"], key=lambda row: row["Designators"] == "R7")):
         refs = r["Designators"].split()
         q = int(r["Quantity_1_PCB"])
         small = not any(x in r["Footprint"] for x in ("WROOM", "USB_C", "SOIC", "TL3342"))
@@ -472,8 +452,10 @@ def purchase(D):
             f'<td class="noprint srch"><a href="https://www.aliexpress.com/w/wholesale-{qa}.html">Ali</a> · '
             f'<a href="https://www.lcsc.com/search?q={ql}">LCSC</a></td></tr>')
     smd = ('<section class="sheet" id="smd"><h2>SMD на плату</h2>'
-           '<p class="warn">В расчёт включена замена пары из BOM 0.3.1 (10 кОм и 1,58 кОм) '
-           'на <b>R7 2 кОм и R8 330 Ом</b>, оба 0805, 1%. Остальные 14 резисторов 10 кОм без изменений.</p>'
+           '<p class="warn">Для <b>R7 2 кОм и R8 330 Ом</b> (0805, 1%) нужен подбор до пайки. '
+           'Принимать только пары с <b>R7/R8 ≥ 6,15</b> с учётом погрешности. '
+           'Обычный запас не гарантирует, что получится собрать нужное число пар. '
+           'Согласуйте отбор с поставщиком или монтажником. <a href="compact-assembly.html#id">Пример отбора</a>.</p>'
            '<p>Все SMD — сверху. Корпуса строго как в таблице: '
            'площадки рассчитаны на ручную пайку, 0603 и TSSOP не подходят. «С запасом» добавляет процент к мелочи '
            '(резисторы, конденсаторы, SOT, SMA) и округляет вверх.</p><div class="scroll"><table id="smdt">'
@@ -679,11 +661,17 @@ def steps(D):
                      "<code>python -m esptool --port ПОРТ flash_id</code> показывает ESP32-S3 и размер Flash 16MB."]),
         dict(id="id", title="ID платы и вход давления", refs=ident,
              text=["Для ID=4 установить <b>R7 2 кОм</b> между DETECT_EN и BOARD_ID и <b>R8 330 Ом</b> между BOARD_ID и GND. "
-                   "Оба резистора 0805, 1%. Заменять парой. В производственном BOM 0.3.1 остались 10 кОм и 1,58 кОм соответственно.",
-                   "После перепайки на стенде при шести сбросах получили 472–474 мВ и ID=4 с первой попытки. "
+                   "Оба резистора 0805, 1%. Подбирать до пайки по требованию производственного BOM.",
+                   "Измерить каждый резистор отдельно в омах. Оба должны оставаться в допуске с учётом погрешности прибора. "
+                   "Разделить минимально возможное сопротивление R7 на максимально возможное сопротивление R8. "
+                   "Принимать только пары с <b>R7/R8 ≥ 6,15</b>. Не округлять результат вверх.",
+                   "Пример годной пары при указанных погрешностях измерения — R7 = 2017 ± 1 Ом, R8 = 327,5 ± 0,2 Ом. "
+                   "Нижняя оценка 2016 / 327,7 ≈ 6,152. Пара 2000 / 330 ≈ 6,061 не проходит.",
+                   "После перепайки на стенде при шести сбросах получили 472–474 мВ и ID=4 с первой попытки. Сопротивления той пары не измеряли. "
                    f'<a href="{BLOB}docs/compact-bench-2026-12-15.md">Протокол 15.12.2026</a>.',
                    "C6 10 нФ — C0G. R9 1 кОм и C9 100 нФ — RC-фильтр давления на A0 ADS1115."],
-             checks=["До пайки измерен R7 (1,98–2,02 кОм).", "До пайки измерен R8 (326,7–333,3 Ом)."],
+             checks=["До пайки измерен R7 (1,98–2,02 кОм).", "До пайки измерен R8 (326,7–333,3 Ом).",
+                     "Для платы записаны оба сопротивления и нижняя оценка отношения R7/R8 ≥ 6,15."],
              check_id="id-dec15"),
         dict(id="logic", title="Микросхемы и транзисторы", refs=logic,
              text=["Все корпуса — вывод 1 к точке шелкографии. Для SOIC сначала прихватить один угловой вывод, выровнять, "
@@ -776,8 +764,8 @@ def assembly(D):
               "Порядок рассчитан на ручную пайку: сначала все SMD сверху, затем "
               "гнёзда модулей и кабельные разъёмы, модули — последними. Интерактивная версия с картами позиций и "
               f"отметками: [{PAGES}compact-assembly.html]({PAGES}compact-assembly.html).\n")
-    md.append("**Изменение от 15.12.2026.** До раскладки SMD отложите для шага 5 пару **R7 2 кОм и R8 330 Ом** (0805, 1%). "
-              "Остальные резисторы 10 кОм ставьте по таблицам.\n")
+    md.append("**До раскладки SMD подберите пару по шагу 5.** Нужны **R7 2 кОм и R8 330 Ом** (0805, 1%). "
+              "Проверьте R7/R8 ≥ 6,15 с учётом погрешности.\n")
     md.append("**Помпу и клапан на машине не испытывали.** На da4707a7 после сброса Compact лампа не загоралась повторно. "
               "При отключении LilyGo лампа гасла примерно через 24 с. [Протокол 15.12.2026](compact-bench-2026-12-15.md).\n")
     md.append("Печать 1:1: [сверху](../hardware/shield-compact/previews/assembly-1to1.pdf), "
@@ -830,8 +818,8 @@ def assembly(D):
     intro = ('<div class="grid2"><section class="sheet"><h2>Порядок</h2><ol>' + "".join(toc) + '</ol>'
              '<p class="progress noprint" id="progress"></p></section>'
              '<section class="sheet"><h2>Перед началом</h2>'
-             '<p class="warn">До раскладки SMD отложите для <a href="#id">шага 5</a> пару '
-             '<b>R7 2 кОм и R8 330 Ом</b> (0805, 1%). Остальные резисторы 10 кОм ставьте по таблицам.</p>'
+             '<p class="warn">До раскладки SMD подберите для <a href="#id">шага 5</a> пару '
+             '<b>R7 2 кОм и R8 330 Ом</b> (0805, 1%). Проверьте R7/R8 ≥ 6,15 с учётом погрешности.</p>'
              f'<p>{smd_total} SMD-деталей сверху, затем гнёзда модулей и кабельные JST снизу. Модули ставятся последними: '
              'часть SMD находится под ними.</p>'
              '<p class="warn"><b>Самые трудные места</b> — центральная земля WROOM и USB-C с шагом 0,5 мм. Если нет нижнего '
@@ -897,7 +885,6 @@ def md_link(url):
 
 def build():
     D = load()
-    apply_id_plan(D)
     a_html, a_md = assembly(D)
     return {R / "docs/index.html": landing(D), R / "docs/compact.html": overview(D),
             R / "docs/compact-purchase.html": purchase(D), R / "docs/compact-assembly.html": a_html,

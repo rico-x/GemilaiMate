@@ -15133,7 +15133,7 @@
 				)
 			)
 		)
-		(property "Value" "10k 1%"
+		(property "Value" "2k 1%"
 			(at 0 1.65 270)
 			(layer "F.Fab")
 			(hide yes)
@@ -18455,7 +18455,7 @@
 				)
 			)
 		)
-		(property "Value" "1.58k 1%"
+		(property "Value" "330R 1%"
 			(at 0 1.65 0)
 			(layer "F.Fab")
 			(hide yes)

@@ -42,8 +42,8 @@ def value(node, key):
 
 
 def ohms(text):
-    m = re.match(r'([\d.]+)([kM]?)\s+(\d+(?:\.\d+)?)%', text)
-    return float(m[1]) * {'': 1, 'k': 1e3, 'M': 1e6}[m[2]], float(m[3]) / 100
+    m = re.fullmatch(r'([\d.]+)([RkM]?)\s+(\d+(?:\.\d+)?)%', text)
+    return float(m[1]) * {'': 1, 'R': 1, 'k': 1e3, 'M': 1e6}[m[2]], float(m[3]) / 100
 
 
 def main():
@@ -93,14 +93,20 @@ def main():
     for name, values in (('unloaded', unloaded), ('INPUT_PULLDOWN', pulldown)):
         ids = sorted({board_id(mv) for mv in values})
         assert ids == [BOARD_ID], (name, 'divider reads as', ids, min(values), max(values))
-    assert low + MARGIN_MV < min(unloaded) and max(unloaded) < high - MARGIN_MV, (low, high, min(unloaded), max(unloaded))
-    pull_margin = min(min(pulldown) - low, high - max(pulldown))
-    print(f'PASS compact firmware profile: {len(wanted)} GPIO match GM_PRO_REV_11, divider reads as ID={BOARD_ID} '
-          f'(window {low}-{high} mV): {min(unloaded):.0f}-{max(unloaded):.0f} mV, '
-          f'with INPUT_PULLDOWN {min(pulldown):.0f}-{max(pulldown):.0f} mV')
-    if pull_margin < MARGIN_MV:
-        print(f'WARNING compact board ID: with INPUT_PULLDOWN 30-60 kOhm the margin to the ID={BOARD_ID} window is '
-              f'{pull_margin:.1f} mV, below {MARGIN_MV} mV. See docs/compact-shield.md, board ID.')
+    # Vout = Vhigh/(1 + R7/R8 + R7/Rpull). The maximum follows the selection
+    # boundary, not a corner of the original tolerance rectangle. The minimum
+    # still occurs at maximum R7, minimum R8 and the strongest pull-down.
+    ratio = json.loads((H / 'revision.json').read_text())['id_pair_min_ratio']
+    top_max = top * (1 + top_tol)
+    assert top / bottom < ratio <= top_max / (bottom * (1 - bottom_tol)), 'Invalid pair selection'
+    selected_max = 1000 * 3.3 * 1.05 / (1 + ratio)
+    selected_min = min(pulldown)
+    assert low + MARGIN_MV < selected_min < selected_max < high - MARGIN_MV, (low, high, selected_min, selected_max)
+    print(f'PASS compact firmware profile: {len(wanted)} GPIO match GM_PRO_REV_11, ID={BOARD_ID} '
+          f'(window {low}-{high} mV), selected R7/R8 >= {ratio}, including 30-60 kOhm stress: '
+          f'{selected_min:.2f}-{selected_max:.2f} mV')
+    print(f'REQUIRED before placement: measure each pair. Unselected parts reach {max(unloaded):.2f} mV '
+          f'and do not guarantee the {MARGIN_MV} mV margin.')
 
 
 if __name__ == '__main__':

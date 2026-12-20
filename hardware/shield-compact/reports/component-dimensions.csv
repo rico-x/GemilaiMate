@@ -20,8 +20,8 @@ C5,C_EN,1uF 16V X7R,GRM21BR71C105KA01L,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1
 R6,R_BOOT,10k 1%,RC0805FR-0710KL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
 SW1,SW_RESET,RESET,TL3342F160QG,Button_Switch_SMD:SW_SPST_TL3342,5.2 x 5.2 x 3.5,E-Switch TL3342 product drawing,manufacturer,front,0
 SW2,SW_BOOT,BOOT,TL3342F160QG,Button_Switch_SMD:SW_SPST_TL3342,5.2 x 5.2 x 3.5,E-Switch TL3342 product drawing,manufacturer,front,0
-R7,R_ID_TOP,10k 1%,RC0805FR-0710KL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
-R8,R_ID_LOW,1.58k 1%,RC0805FR-071K58L,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
+R7,R_ID_TOP,2k 1%,RC0805FR-072KL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
+R8,R_ID_LOW,330R 1%,RC0805FR-07330RL,Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,2.0 x 1.25 x 0.5,Yageo RC0805 drawing; resistor class,manufacturer,front,0
 C6,C_ID,10nF 50V C0G,GRM2165C1H103JA01D,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,2.0 x 1.25 x 1.35,Murata GRM21 max body; capacitor class,manufacturer,front,0
 C7,C_LVA,100nF 50V X7R,GRM21BR71H104KA01L,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,2.0 x 1.25 x 1.35,Murata GRM21 max body; capacitor class,manufacturer,front,0
 C8,C_LVB,100nF 50V X7R,GRM21BR71H104KA01L,Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder,2.0 x 1.25 x 1.35,Murata GRM21 max body; capacitor class,manufacturer,front,0
