@@ -11,6 +11,8 @@ on:
       - docs/compact.html
       - docs/compact-purchase.html
       - docs/compact-assembly.html
+      - docs/compact-mount.html
+      - docs/compact-mount-0.3.1.pdf
       - .github/workflows/pages.yml
   workflow_dispatch:
 permissions:
@@ -36,9 +38,10 @@ jobs:
       - name: Assemble site
         run: |
           mkdir _site
-          for page in index wiring shield shield-wiring compact compact-wiring compact-purchase compact-assembly; do
+          for page in index wiring shield shield-wiring compact compact-wiring compact-purchase compact-assembly compact-mount; do
             cp "docs/$page.html" "_site/$page.html"
           done
+          cp docs/compact-mount-0.3.1.pdf _site/
       - uses: actions/configure-pages@v6.0.0
       - uses: actions/upload-pages-artifact@v5.0.0
         with:

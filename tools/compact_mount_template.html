@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Compact · Цветная карта монтажа</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e7edf1;color:#102a40;font:16px/1.35 Arial,sans-serif}
+nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;background:#102a40;padding:12px;position:sticky;top:0;z-index:2}
+nav a,nav button{font:600 14px Arial,sans-serif;padding:9px 13px;border:1px solid #6c8499;border-radius:6px;color:white;background:none;text-decoration:none}
+button{cursor:pointer}nav a:hover,nav button:hover{background:#304d64}
+nav output{color:#92edd7;font-size:14px;min-width:220px;text-align:center}
+.sheet{scroll-margin:85px;background:white;width:min(1440px,98vw);margin:18px auto;padding:2.1%;border-radius:8px;container-type:inline-size}
+header,footer,.head,.row{display:flex;justify-content:space-between;align-items:center}
+header{border-bottom:2px solid #102a40;padding-bottom:.75cqw}
+.brand,.folio,.head,.refs,small{font-family:Menlo,'DejaVu Sans Mono',monospace}
+.brand,.head{font-size:1cqw;text-transform:uppercase;letter-spacing:.1em;color:#406075;font-weight:bold}
+h1{font-size:2.55cqw;letter-spacing:-.03em;line-height:1.12;margin:.28cqw 0 0}
+.folio{font-size:2.35cqw;font-weight:bold;color:#007469}.folio span{color:#8095a5;font-size:1.3cqw}
+main{display:grid;grid-template-columns:58% 40%;gap:2%;padding:1cqw 0}
+.map{align-self:start}svg{display:block;width:100%;font-family:Arial,sans-serif}
+text{fill:#0a2132;stroke:none;text-anchor:middle;font-weight:700;pointer-events:none}
+rect{stroke:#26475e;stroke-width:.095}.pcb{stroke-width:.22}.hole{stroke:#768ca0;stroke-width:.3;fill:#fff}
+.antenna{stroke-dasharray:.6 .5}.ghost rect,.via{fill:#d7e1e9;stroke:#c0cfda;stroke-width:.11}
+.pin{fill:#071523;stroke:white;stroke-width:.13}.part{cursor:pointer}.part:hover rect,.part:focus-visible rect{stroke:black;stroke-width:.19}
+.revised{stroke:#c12a21;stroke-width:.25}.omit{stroke-dasharray:.44 .23;stroke-width:.16}.part.dim{opacity:.15}
+.caption{font-size:1.14cqw;line-height:1.4;padding:.6cqw .8cqw;background:#eff5f8;border-left:.3cqw solid #247a83}
+.head{padding:.33cqw .18cqw}.head span:first-child{width:53%}.head span:nth-child(2){flex:1}
+.row{background:none;color:inherit;width:100%;border:0;border-bottom:1px solid #d5e0e6;text-align:left;gap:.55cqw;padding:.41cqw .1cqw;font:1.13cqw/1.24 Arial,sans-serif;min-height:2.44cqw}
+.row:hover,.row.selected{background:#e5f2fa}.dot{background:var(--ink);border:1px solid #27425770;width:1.18cqw;height:1.18cqw;flex:none;border-radius:21%}
+.row b{width:48%}.refs{flex:1;font-size:1.02cqw;font-weight:600;line-height:1.42}
+small{font-size:1.03cqw;min-width:2cqw;text-align:center;font-weight:bold}
+.sheet1 .row b{width:21%}.sheet1 .head span:first-child{width:26%}
+.sheet2 .row{padding-block:.24cqw;min-height:2.15cqw}.sheet2 .row b{width:49%}
+.notes{margin-top:1.05cqw;font-size:1.12cqw;line-height:1.38}
+h3{margin:0 0 .55cqw;font-size:1.32cqw;color:#00665e}.notes p{margin:.48cqw 0}
+.fix{display:flex;justify-content:space-between}.fix b,.formula{background:#fff0d6;padding:.55cqw;color:#743500;border-radius:.28cqw;font-weight:bold}
+.formula{text-align:center}.sheet0 .row,.sheet3 .row{min-height:2.89cqw}
+footer{border-top:1px solid #94abbc;padding-top:.7cqw;font-size:1cqw;color:#395871}
+@media screen and (max-width:850px){
+nav{position:static}nav a,nav button{font-size:13px;padding:7px}
+.sheet{padding:3%;scroll-margin:0}main{display:block}.map{margin-bottom:3cqw}
+.brand,.head,footer{font-size:2.25cqw}h1{font-size:5.5cqw}.folio{font-size:5cqw}.folio span{font-size:3cqw}
+.caption,.notes,.row{font-size:3.1cqw}.row{padding:1.55cqw 0;gap:1cqw}.sheet2 .row{padding:1cqw 0}
+.refs,small{font-size:2.65cqw}.dot{width:3.2cqw;height:3.2cqw}h3{font-size:3.6cqw}.notes{margin:3cqw 0}
+.notes p{margin:1.4cqw 0}footer{gap:4cqw}}
+@page{size:A4 landscape;margin:0}
+@media print{body{background:#fff;print-color-adjust:exact;-webkit-print-color-adjust:exact}nav{display:none}
+.sheet{width:297mm;margin:0;padding:7mm 10mm 4mm;break-after:page}.sheet:last-child{break-after:auto}
+.part.dim{opacity:1}.row.selected,.row:hover{background:none}}
+</style>
+<nav aria-label="Листы"><a href="#front">01 Верх</a><a href="#resistors">02 Резисторы</a><a href="#parts">03 Детали</a><a href="#bottom">04 Низ</a>
+<button id="reset">Показать всё</button><a href="compact-mount-0.3.1.pdf" download>PDF · A4</a><button onclick="window.print()">Печать</button><output aria-live="polite">Выберите деталь или строку</output></nav>
+<!--SHEETS-->
+<script>
+const statusLine=document.querySelector('output')
+function reset(){
+ document.querySelectorAll('[data-picked]').forEach(e=>delete e.dataset.picked)
+ document.querySelectorAll('.dim,.selected').forEach(el=>el.classList.remove('dim','selected'))
+ statusLine.textContent='Выберите деталь или строку'
+}
+function select(el){
+ const section=el.closest('.sheet')
+ const row=el.matches('.row')?el:section.querySelector('[data-refs~="'+el.dataset.ref+'"]')
+ const clear=el.dataset.picked==="yes"
+ reset()
+ if(clear)return
+ el.dataset.picked='yes'
+ row.classList.add('selected')
+ const list=el.dataset.ref?[el.dataset.ref]:row.dataset.refs.split(' ')
+ section.querySelectorAll('.part').forEach(p=>p.classList.toggle('dim',!list.includes(p.dataset.ref)))
+ statusLine.textContent=el.getAttribute('aria-label')||row.querySelector('b').textContent+' · '+list.length+' поз.'
+}
+document.querySelectorAll('.row,.part').forEach(el=>{
+ el.addEventListener('click',()=>select(el))
+ if(el.matches('.part'))el.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(el)}}
+})
+document.querySelector('#reset').onclick=reset
+window.addEventListener('hashchange',reset)
+document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()})
+</script></html>

@@ -6,6 +6,10 @@ Pages use hardware/shield-compact including the production BOM and pair selectio
 Standard library only: the Pages workflow runs it on a bare runner.
 """
 from pathlib import Path
+if __package__:
+    from . import compact_mount
+else:
+    import compact_mount
 import argparse, base64, csv, html, json, re, sys, urllib.parse
 
 R = Path(__file__).resolve().parents[1]
@@ -136,7 +140,8 @@ def board_map(D, refs=(), side="front", probes=(), title=""):
         a, e = sorted((fx(a), fx(e)))
         box = f'x="{fnum(a)}" y="{fnum(b)}" width="{fnum(e - a)}" height="{fnum(f - b)}"'
         if ref in refs:
-            hi.append(f'<rect class="m-hi" {box} rx=".3"><title>{esc(ref)} · {esc(c["value"])}</title></rect>')
+            color = compact_mount.detail(ref, c["value"])[0]
+            hi.append(f'<rect class="m-hi" style="fill:{color}" {box} rx=".3"><title>{esc(ref)} · {esc(c["value"])}</title></rect>')
             pads = c.get("physical_pads") or c["pins"]
             p1 = next((p for p in pads if p["number"] == "1"), None)
             if ref[0] in "UQDJ" and ref != "U1" and p1:
@@ -764,6 +769,7 @@ def assembly(D):
               "Порядок рассчитан на ручную пайку: сначала все SMD сверху, затем "
               "гнёзда модулей и кабельные разъёмы, модули — последними. Интерактивная версия с картами позиций и "
               f"отметками: [{PAGES}compact-assembly.html]({PAGES}compact-assembly.html).\n")
+    md.append("[Цветная монтажная карта](compact-mount.html) · [Резисторы по номиналам](compact-mount.html#resistors) · [Разъёмы снизу](compact-mount.html#bottom)\n")
     md.append("**До раскладки SMD подберите пару по шагу 5.** Нужны **R7 2 кОм и R8 330 Ом** (0805, 1%). "
               "Проверьте R7/R8 ≥ 6,15 с учётом погрешности.\n")
     md.append("**Помпу и клапан на машине не испытывали.** На da4707a7 после сброса Compact лампа не загоралась повторно. "
@@ -781,7 +787,7 @@ def assembly(D):
         if rows:
             table = ('<div class="scroll"><table><tr><th>Позиции</th><th>Номинал</th><th>Корпус</th><th>Ориентация</th>'
                      '<th class="num">Шт.</th></tr>' + "".join(
-                         f'<tr><td class="refs">{esc(r)}</td><td>{esc(v)}</td><td class="fp">{esc(p)}</td><td>{esc(o)}</td>'
+                         f'<tr><td class="refs"><span aria-hidden="true" style="color:{compact_mount.detail(r.split()[0],v)[0]}">■</span> {esc(r)}</td><td>{esc(v)}</td><td class="fp">{esc(p)}</td><td>{esc(o)}</td>'
                          f'<td class="num">{n}</td></tr>' for r, v, p, o, n in rows) + "</table></div>")
         check_id = s.get("check_id", s["id"])
         checks = "".join(f'<li><input type="checkbox" id="{check_id}-{k}"><span><label for="{check_id}-{k}">{c}</label></span></li>'
@@ -789,7 +795,7 @@ def assembly(D):
         title = f'Шаг {i}: {s["title"]}'
         if side == "front":
             probe_note = {"J4": "J4, TP5 (+3,3 В), TP6 (GND)", "J1": "USB-C J1, RESET SW1, BOOT SW2"}
-            cap = ("Бирюзовым — детали шага, оранжевая точка — вывод 1 или катод. " if s["refs"] else "") + \
+            cap = ("Цвет детали соответствует квадрату в таблице. Оранжевая точка — вывод 1 или катод. " if s["refs"] else "") + \
                   (f'Оранжевым — {probe_note[s["probes"][0]]}. ' if s.get("probes") else "") + \
                   "Пунктир — контуры модулей."
         elif s["refs"]:
@@ -815,7 +821,10 @@ def assembly(D):
     md.append(f"Файл создан `tools/build_compact_pages.py` из `hardware/shield-compact` ревизии {D['rev']}; править генератор, "
               "а не этот текст.\n")
     smd_total = sum(1 for c in D["d"]["parts"] if c["side"] == "front" and not c["dnp"] and not c["footprint"].endswith("_socket"))
-    intro = ('<div class="grid2"><section class="sheet"><h2>Порядок</h2><ol>' + "".join(toc) + '</ol>'
+    intro = ('<ul class="links"><li><a class="primary" href="compact-mount.html">Цветная карта монтажа</a></li>'
+             '<li><a href="compact-mount.html#resistors">Резисторы по номиналам</a></li>'
+             '<li><a href="compact-mount.html#bottom">Разъёмы снизу</a></li></ul>'
+             '<div class="grid2"><section class="sheet"><h2>Порядок</h2><ol>' + "".join(toc) + '</ol>'
              '<p class="progress noprint" id="progress"></p></section>'
              '<section class="sheet"><h2>Перед началом</h2>'
              '<p class="warn">До раскладки SMD подберите для <a href="#id">шага 5</a> пару '
@@ -886,9 +895,11 @@ def md_link(url):
 def build():
     D = load()
     a_html, a_md = assembly(D)
+    with (M / "BOM.csv").open(encoding="utf-8") as f:
+        bom = {row["Reference"]: row for row in csv.DictReader(f)}
     return {R / "docs/index.html": landing(D), R / "docs/compact.html": overview(D),
             R / "docs/compact-purchase.html": purchase(D), R / "docs/compact-assembly.html": a_html,
-            R / "docs/compact-assembly.md": a_md}
+            R / "docs/compact-assembly.md": a_md, R / "docs/compact-mount.html": compact_mount.render(D, bom)}
 
 
 def main():
